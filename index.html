@@ -1,0 +1,3608 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <title>أستاذ موشن PRO | استوديو السبورة والباوربوينت لشرح الدروس</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800;900&family=Changa:wght@700;800&family=Inter:wght@400;600;700;800&family=Tajawal:wght@500;700;800&display=swap');
+    :root {
+      --bg-dark: #0b1120;
+      --card-dark: #111a2e;
+      --border-dark: #1e2d4a;
+      --accent: #f59e0b;
+      --accent-2: #38bdf8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-dark);
+      color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #172542 0%, #090f1d 100%);
+      border-bottom: 1px solid var(--border-dark);
+    }
+    #lessonCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 52vh;
+      border-radius: 12px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.55);
+      background: #ffffff;
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #0b1120;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+    .chip-btn {
+      transition: all 0.18s ease;
+      border: 1.5px solid #233554;
+      background: #132038;
+    }
+    .chip-btn.selected {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.15);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+    .slide-pill {
+      transition: all 0.18s ease;
+      border: 1.5px solid #233554;
+      background: #132038;
+      flex-shrink: 0;
+    }
+    .slide-pill.selected {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+    #toastBox {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      opacity: 0;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 100;
+      pointer-events: none;
+    }
+    #toastBox.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Compact Header -->
+  <header class="sticky top-0 z-40 bg-[#0b1120]/95 backdrop-blur border-b border-[#1e2d4a] px-3 py-2.5">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shrink-0">أ</div>
+        <div class="min-w-0">
+          <h1 id="appTitle" class="text-sm sm:text-base font-extrabold text-white truncate">أستاذ موشن PRO</h1>
+          <p id="appSubtitle" class="text-[11px] text-amber-400/90 truncate">سبورة يدوية + باوربوينت سينمائي للدروس</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="aspectToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#16233d] hover:bg-[#1e2f52] border border-[#2a3f66] text-xs font-bold text-sky-300">
+          16:9 يوتيوب
+        </button>
+        <button id="sfxToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#16233d] hover:bg-[#1e2f52] border border-[#2a3f66] text-xs font-bold text-amber-300" title="مؤثرات القلم بدون موسيقى">
+          🔊 مؤثرات القلم
+        </button>
+        <button id="proModalBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-gradient-to-l from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 border border-amber-400/50 text-xs font-extrabold text-amber-300">
+          👑 PRO
+        </button>
+        <button id="langToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#16233d] hover:bg-[#1e2f52] border border-[#2a3f66] text-xs font-bold text-slate-200">
+          EN
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Canvas Stage -->
+  <section class="stage-wrap px-3 pt-3 pb-2.5">
+    <div class="max-w-4xl w-full flex flex-col items-center gap-2.5">
+      <div class="w-full flex justify-center items-center">
+        <canvas id="lessonCanvas" width="1280" height="720"></canvas>
+      </div>
+
+      <!-- Playback & Timeline Controls -->
+      <div class="w-full max-w-2xl bg-[#111a2e]/90 border border-[#1e2d4a] rounded-2xl p-2.5 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button id="playAllBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow">
+              <span id="playAllIcon">▶</span>
+              <span id="playAllLabel">تشغيل الدرس كامل</span>
+            </button>
+            <button id="replaySlideBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#1a2946] hover:bg-[#23365a] text-sky-300 font-bold text-xs border border-[#2a3f66]">
+              ↻ إعادة الشريحة
+            </button>
+            <button id="speedBtn" type="button" class="px-2 py-1.5 rounded-xl bg-[#1a2946] hover:bg-[#23365a] text-amber-300 font-extrabold text-xs border border-[#2a3f66]" title="سرعة العرض">1x</button>
+            <button id="fullscreenBtn" type="button" class="px-2 py-1.5 rounded-xl bg-[#1a2946] hover:bg-[#23365a] text-slate-200 font-bold text-xs border border-[#2a3f66]" title="عرض ملء الشاشة">⛶</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="prevSlideBtn" type="button" class="w-8 h-8 rounded-lg bg-[#1a2946] hover:bg-[#23365a] text-white font-bold text-sm border border-[#2a3f66]">‹</button>
+            <span id="slideCounterBadge" class="text-xs font-bold text-slate-200 px-2 py-1 rounded-lg bg-[#0b1120] border border-[#1e2d4a]">1 / 4</span>
+            <button id="nextSlideBtn" type="button" class="w-8 h-8 rounded-lg bg-[#1a2946] hover:bg-[#23365a] text-white font-bold text-sm border border-[#2a3f66]">›</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="timeLabel" class="text-[11px] font-mono text-slate-400 w-10 text-center">0.0s</span>
+          <input id="progressScrubber" type="range" min="0" max="100" value="100" step="0.5" class="flex-1 accent-amber-400 h-1.5 rounded-lg cursor-pointer" />
+          <span id="totalDurLabel" class="text-[11px] font-mono text-slate-400 w-10 text-center">6.0s</span>
+        </div>
+        <!-- Live Freehand Marker & Highlighter Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#1e2d4a]">
+          <div class="flex items-center gap-1.5">
+            <button id="drawModeBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#1a2946] hover:bg-[#23365a] text-slate-200 font-bold text-[11px] border border-[#2a3f66]">
+              ✏️ رسم حر على السبورة
+            </button>
+            <div id="inkPalette" class="flex items-center gap-1">
+              <button type="button" data-ink="#ef4444" data-hl="0" class="ink-dot w-5 h-5 rounded-full bg-red-500 border-2 border-white shadow" title="قلم أحمر"></button>
+              <button type="button" data-ink="#facc15" data-hl="1" class="ink-dot w-5 h-5 rounded-full bg-yellow-400 border-2 border-transparent opacity-80" title="هايلايتر أصفر"></button>
+              <button type="button" data-ink="#2563eb" data-hl="0" class="ink-dot w-5 h-5 rounded-full bg-blue-600 border-2 border-transparent opacity-80" title="قلم أزرق"></button>
+              <button type="button" data-ink="#10b981" data-hl="0" class="ink-dot w-5 h-5 rounded-full bg-emerald-500 border-2 border-transparent opacity-80" title="قلم أخضر"></button>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="undoDrawBtn" type="button" class="px-2 py-1 rounded-lg bg-[#0b1120] hover:bg-[#16223a] text-slate-300 font-bold text-[11px] border border-[#2a3f66]">↩️ تراجع</button>
+            <button id="clearDrawBtn" type="button" class="px-2 py-1 rounded-lg bg-[#0b1120] hover:bg-[#16223a] text-rose-300 font-bold text-[11px] border border-[#2a3f66]">🧹 مسح الرسم</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main 3-Step Workspace -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 py-3 pb-10 flex flex-col gap-3">
+
+    <!-- 3 Clean Step Tabs -->
+    <nav class="grid grid-cols-3 gap-1.5 bg-[#111a2e] p-1.5 rounded-2xl border border-[#1e2d4a]">
+      <button id="tabBtn1" type="button" class="tab-btn active py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-center">
+        1. السبورة والقالب
+      </button>
+      <button id="tabBtn2" type="button" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 text-center">
+        2. الشرائح والدرس
+      </button>
+      <button id="tabBtn3" type="button" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 text-center">
+        3. الصوت والتصدير
+      </button>
+    </nav>
+
+    <!-- TAB 1: Board, Style & Presets -->
+    <section id="tabPanel1" class="flex flex-col gap-3">
+      <!-- 1-Tap Ready Lesson Presets -->
+      <div class="bg-[#111a2e] border border-[#1e2d4a] rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 id="presetHeading" class="text-sm font-extrabold text-amber-400">قوالب دروس جاهزة بضغطة زر</h2>
+          <span id="presetSub" class="text-[11px] text-slate-400">شرائح كاملة للتجربة الفورية</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="presetGrid"></div>
+      </div>
+
+      <!-- Board & PowerPoint Surface -->
+      <div class="bg-[#111a2e] border border-[#1e2d4a] rounded-2xl p-3.5">
+        <h2 id="surfaceHeading" class="text-sm font-extrabold text-white mb-2.5">أسلوب السبورة والباوربوينت</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="surfaceGrid"></div>
+      </div>
+
+      <!-- Arabic Font Family Picker -->
+      <div class="bg-[#111a2e] border border-[#1e2d4a] rounded-2xl p-3.5">
+        <h2 class="text-sm font-extrabold text-white mb-2">الخط العربي للشرح</h2>
+        <div id="fontGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
+
+      <!-- Hand / Pointer & Transition -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-[#111a2e] border border-[#1e2d4a] rounded-2xl p-3.5">
+          <h2 id="pointerHeading" class="text-sm font-extrabold text-white mb-2.5">أداة الرسم والتأشير</h2>
+          <div class="grid grid-cols-3 gap-2" id="pointerGrid"></div>
+        </div>
+        <div class="bg-[#111a2e] border border-[#1e2d4a] rounded-2xl p-3.5">
+          <h2 id="transitionHeading" class="text-sm font-extrabold text-white mb-2.5">حركة الانتقال بين الشرائح</h2>
+          <div class="grid grid-cols-3 gap-2" id="transitionGrid"></div>
+        </div>
+      </div>
+
+      <!-- Teacher Brand Bar -->
+      <div class="bg-[#111a2e] border border-[#1e2d4a] rounded-2xl p-3.5 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+        <div class="flex-1">
+          <label id="brandLabel" for="brandInput" class="block text-xs font-bold text-slate-300 mb-1">اسم المدرس أو القناة (يظهر بشياكة أسفل الشريحة)</label>
+          <input id="brandInput" type="text" value="أستاذ موشن التعليمي" class="w-full rounded-xl bg-[#0b1120] border border-[#2a3f66] px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <div class="sm:w-44">
+          <label class="block text-xs font-bold text-slate-300 mb-1">ظهور الكلام</label>
+          <button id="toggleWordWriteBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-amber-500/20 border border-amber-500/50 text-amber-300 text-xs font-extrabold">
+            ✍️ كتابة كلمة بكلمة
+          </button>
+        </div>
+        <div class="sm:w-40">
+          <label id="watermarkLabel" class="block text-xs font-bold text-slate-300 mb-1">إظهار التوقيع</label>
+          <button id="toggleBrandBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-xs font-extrabold">
+            ✓ مفعل على الشرائح
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Multi-Slide Editor -->
+    <section id="tabPanel2" class="hidden flex-col gap-3">
+      <!-- Slide Strip -->
+      <div class="bg-[#111a2e] border border-[#1e2d4a] rounded-2xl p-3">
+        <div class="flex items-center justify-between mb-2">
+          <h2 id="slidesListHeading" class="text-sm font-extrabold text-white">شرائح الدرس</h2>
+          <div class="flex items-center gap-1.5">
+            <button id="addSlideBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">+ شريحة جديدة</button>
+            <button id="moveLeftBtn" type="button" class="px-2 py-1.5 rounded-xl bg-[#1a2946] hover:bg-[#23365a] text-slate-200 font-bold text-xs border border-[#2a3f66]" title="تبديل ترتيب الشريحة">⇄</button>
+            <button id="dupSlideBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#1a2946] hover:bg-[#23365a] text-sky-300 font-bold text-xs border border-[#2a3f66]">نسخ</button>
+            <button id="delSlideBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-bold text-xs border border-rose-500/40">حذف</button>
+          </div>
+        </div>
+        <div id="slideStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Current Slide Editor -->
+      <div class="bg-[#111a2e] border border-[#1e2d4a] rounded-2xl p-3.5 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="editingSlideTitle" class="text-sm font-extrabold text-sky-300">تعديل الشريحة 1</span>
+          <div class="flex items-center gap-2">
+            <label id="slideDurText" for="slideDurInput" class="text-xs text-slate-300 font-bold">مدة الشريحة: 6 ث</label>
+            <input id="slideDurInput" type="range" min="3" max="18" step="1" value="6" class="w-28 accent-sky-400" />
+          </div>
+        </div>
+
+        <!-- Slide Layout Selector (5 Educational Layouts) -->
+        <div>
+          <span id="layoutHeading" class="block text-xs font-bold text-slate-400 mb-1.5">تخطيط الشريحة (باوربوينت + سبورة)</span>
+          <div id="layoutGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+        </div>
+
+        <!-- Slide Fields -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label id="lblTitle" for="inpSlideTitle" class="block text-xs font-bold text-slate-300 mb-1">العنوان الرئيسي للشريحة</label>
+            <input id="inpSlideTitle" type="text" class="w-full rounded-xl bg-[#0b1120] border border-[#2a3f66] px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label id="lblSubtitle" for="inpSlideSubtitle" class="block text-xs font-bold text-slate-300 mb-1">العنوان الفرعي / الشارة</label>
+            <input id="inpSlideSubtitle" type="text" class="w-full rounded-xl bg-[#0b1120] border border-[#2a3f66] px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+        </div>
+
+        <!-- Dynamic Layout-Specific Inputs -->
+        <div id="dynamicFieldsWrap" class="flex flex-col gap-2.5"></div>
+
+        <!-- Teacher Teleprompter Script (Not shown in video) -->
+        <div>
+          <label for="inpSpeakerNotes" class="block text-xs font-bold text-amber-300 mb-1">🎙️ ملقّن الكلام للمدرس (يظهر لك وقت تسجيل الصوت ولا يظهر في الفيديو)</label>
+          <textarea id="inpSpeakerNotes" rows="2" placeholder="اكتب هنا ما ستقوله بصوتك أثناء عرض هذه الشريحة لتقرأه بسلاسة..." class="w-full rounded-xl bg-[#0b1120] border border-[#2a3f66] p-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400"></textarea>
+        </div>
+
+        <!-- Custom Slide Image / Map / Textbook Photo -->
+        <div class="bg-[#0b1120] border border-[#2a3f66] rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🗺️</span>
+            <div>
+              <div id="imgUploadTitle" class="text-xs font-extrabold text-slate-200">صورة أو خريطة أو رسمة كتاب للشريحة</div>
+              <div id="imgUploadStatus" class="text-[10px] text-slate-400">اختياري — تظهر بإطار باوربوينت أنيق داخل الشريحة</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <label class="px-3 py-1.5 rounded-lg bg-[#1a2946] hover:bg-[#23365a] text-sky-300 font-bold text-xs border border-[#2a3f66] cursor-pointer">
+              📁 رفع صورة
+              <input id="slideImageInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="clearSlideImgBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-bold text-xs border border-rose-500/40">✕ إزالة</button>
+          </div>
+        </div>
+
+        <!-- Vector Icon Picker -->
+        <div>
+          <span id="iconHeading" class="block text-xs font-bold text-slate-400 mb-1.5">أيقونة مرسومة باليد على الشريحة</span>
+          <div id="iconGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Smart Auto-Split Lesson Generator -->
+      <div class="bg-[#111a2e] border border-[#1e2d4a] rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-1.5">
+          <h3 id="autoSplitHeading" class="text-sm font-extrabold text-amber-400">⚡ تحويل نص الدرس إلى شرائح تلقائياً</h3>
+        </div>
+        <p id="autoSplitHint" class="text-[11px] text-slate-400 mb-2">اكتب أو الصق نقاط الدرس (كل سطر نقطة، أو افصل بين الشرائح بسطر فارغ) وسيحولها التطبيق فوراً لشرائح جاهزة.</p>
+        <textarea id="autoSplitInput" rows="3" placeholder="مثال:
+ثورة 23 يوليو 1952
+القضاء على الاستعمار وأعوانه
+القضاء على الإقطاع والاحتكار
+إقامة جيش وطني قوي وعدالة اجتماعية" class="w-full rounded-xl bg-[#0b1120] border border-[#2a3f66] p-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400 mb-2"></textarea>
+        <button id="autoSplitBtn" type="button" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
+          تحويل النص إلى شرائح الآن
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 3: Voiceover & Export -->
+    <section id="tabPanel3" class="hidden flex-col gap-3">
+      <!-- Voiceover Card (Per Slide) -->
+      <div class="bg-[#111a2e] border border-[#1e2d4a] rounded-2xl p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 id="voiceHeading" class="text-sm font-extrabold text-white">التعليق الصوتي للشريحة الحالية</h2>
+            <p id="voiceSub" class="text-[11px] text-slate-400">سجّل صوتك لكل شريحة لتُضبط مدتها تلقائياً بدون مونتاج (بدون موسيقى خلفية).</p>
+          </div>
+          <span id="voiceStatusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">بدون صوت</span>
+        </div>
+
+        <div id="teleprompterLiveBox" class="rounded-xl bg-[#0b1120] border border-amber-500/35 p-2.5 text-xs text-amber-100 leading-relaxed">
+          <div class="text-[10px] font-extrabold text-amber-400 mb-0.5">🎙️ ملقّن الشريحة الحالية (اقرأ أثناء التسجيل):</div>
+          <div id="teleprompterLiveText" class="text-slate-200">أهلاً بكم في درس اليوم! اشرح الفكرة ببساطة وهدوء.</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button id="recordVoiceBtn" type="button" class="py-2.5 px-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow">
+            <span id="recDot">🎙️</span>
+            <span id="recLabel">تسجيل صوت الشريحة</span>
+          </button>
+          <label class="py-2.5 px-3 rounded-xl bg-[#1a2946] hover:bg-[#23365a] text-sky-300 font-bold text-xs border border-[#2a3f66] flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>📁 رفع ملف صوتي</span>
+            <input id="uploadVoiceInput" type="file" accept="audio/*" class="hidden" />
+          </label>
+          <button id="clearVoiceBtn" type="button" class="py-2.5 px-3 rounded-xl bg-[#0b1120] hover:bg-[#16223a] text-slate-300 font-bold text-xs border border-[#2a3f66]">
+            🗑️ مسح صوت الشريحة
+          </button>
+        </div>
+        <audio id="slideAudioPreview" controls class="w-full h-9 hidden"></audio>
+      </div>
+
+      <!-- Project Save / Load Bar -->
+      <div class="bg-[#111a2e] border border-[#1e2d4a] rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-xs sm:text-sm font-extrabold text-white">💾 حفظ واسترجاع مشروع الدرس</h3>
+          <p class="text-[11px] text-slate-400">يتم الحفظ التلقائي على جهازك، ويمكنك حفظ نسخة احتياطية كملف.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="saveProjectBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-extrabold text-xs">💾 حفظ ملف الدرس</button>
+          <label class="px-3 py-2 rounded-xl bg-[#1a2946] hover:bg-[#23365a] text-sky-300 border border-[#2a3f66] font-extrabold text-xs cursor-pointer">
+            📂 فتح ملف درس
+            <input id="loadProjectInput" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Export Card: Video + PowerPoint + PNG -->
+      <div class="bg-[#111a2e] border border-[#1e2d4a] rounded-2xl p-3.5 flex flex-col gap-3">
+        <div>
+          <h2 id="exportHeading" class="text-sm font-extrabold text-amber-400">تصدير الدرس النهائي (مجاناً من جهازك 100%)</h2>
+          <p id="exportSub" class="text-[11px] text-slate-400">صدّر الدرس كفيديو أنيميشن كامل مع صوتك ومؤثرات القلم، أو كملف PowerPoint حقيقي قابل للتعديل.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button id="exportVideoBtn" type="button" class="py-3 px-4 rounded-xl bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg flex flex-col items-center gap-0.5">
+            <span>🎬 تصدير فيديو كامل</span>
+            <span class="text-[10px] font-bold opacity-85">WebM HD مع الصوت والسبورة</span>
+          </button>
+
+          <button id="exportPptxBtn" type="button" class="py-3 px-4 rounded-xl bg-gradient-to-l from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black text-sm shadow-lg flex flex-col items-center gap-0.5">
+            <span>📊 تصدير باوربوينت</span>
+            <span class="text-[10px] font-bold opacity-90">ملف .pptx حقيقي جاهز للعرض</span>
+          </button>
+
+          <button id="exportPngBtn" type="button" class="py-3 px-4 rounded-xl bg-[#1a2946] hover:bg-[#23365a] text-slate-100 font-extrabold text-sm border border-[#2a3f66] flex flex-col items-center gap-0.5">
+            <span>🖼️ صورة الشريحة</span>
+            <span class="text-[10px] font-semibold text-slate-400">PNG عالية الدقة للغلاف</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button id="exportPdfBtn" type="button" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-extrabold text-xs border border-emerald-500/40 flex items-center justify-center gap-1.5">
+            <span>📄 طباعة ملزمة PDF للطلاب (كل الشرائح)</span>
+          </button>
+          <button id="exportCarouselBtn" type="button" class="py-2.5 px-3 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 font-extrabold text-xs border border-purple-500/40 flex items-center justify-center gap-1.5">
+            <span>🗂️ تحميل كل الشرائح صور كاروسيل PNG</span>
+          </button>
+        </div>
+
+        <!-- Export Progress Bar -->
+        <div id="exportProgressWrap" class="hidden flex-col gap-1.5 bg-[#0b1120] border border-amber-500/40 rounded-xl p-3">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="exportStatusText" class="text-amber-300">جاري تسجيل الفيديو...</span>
+            <span id="exportPctText" class="text-sky-300 font-mono">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="exportBarFill" class="h-full bg-gradient-to-r from-amber-400 to-sky-400 transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PRO Commercial Plan & Activation Modal -->
+  <div id="proModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3">
+    <div class="bg-[#111a2e] border border-amber-400/50 rounded-3xl max-w-md w-full p-5 shadow-2xl flex flex-col gap-3.5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">👑</span>
+          <div>
+            <h3 class="text-base font-black text-amber-400">باقة المدرس المحترف PRO</h3>
+            <p class="text-[11px] text-slate-400">شرائح غير محدودة + إزالة العلامة المائية + تصدير HD و PPTX</p>
+          </div>
+        </div>
+        <button id="closeProModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div class="rounded-2xl bg-[#0b1120] border border-amber-500/40 p-3 text-center">
+          <div class="text-[11px] font-bold text-slate-400">مصر (فودافون كاش / إنستاباي)</div>
+          <div class="text-xl font-black text-white mt-0.5">149 ج.م</div>
+          <div class="text-[10px] text-amber-300">شهرياً • أو 399 ج.م للترم</div>
+        </div>
+        <div class="rounded-2xl bg-[#0b1120] border border-sky-500/40 p-3 text-center">
+          <div class="text-[11px] font-bold text-slate-400">السعودية والخليج</div>
+          <div class="text-xl font-black text-white mt-0.5">49 ريال</div>
+          <div class="text-[10px] text-sky-300">شهرياً • أو 149 ريالاً للترم</div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="proCodeInput" class="text-xs font-bold text-slate-300">لديك كود تفعيل؟ أدخله هنا (للتجربة: <span class="text-amber-300 font-mono">OSTAZ-PRO</span>)</label>
+        <div class="flex gap-2">
+          <input id="proCodeInput" type="text" placeholder="OSTAZ-PRO" class="flex-1 rounded-xl bg-[#0b1120] border border-[#2a3f66] px-3 py-2 text-sm text-white font-mono uppercase focus:outline-none focus:border-amber-400" />
+          <button id="activateProBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs">تفعيل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-page Toast Notification -->
+  <div id="toastBox" class="bg-[#16233d] border border-amber-400/60 text-white px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2 max-w-[92vw]">
+    <span id="toastIcon">✨</span>
+    <span id="toastMsg">تم التحديث</span>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- THEMES (Whiteboard + Luxury PowerPoint Surfaces) ----------
+      const SURFACES = [
+        {
+          id: 'whiteboard',
+          nameAr: 'سبورة بيضاء',
+          nameEn: 'Whiteboard',
+          bg: '#ffffff',
+          bg2: '#f8fafc',
+          grid: 'rgba(148, 163, 184, 0.16)',
+          text: '#0f172a',
+          subtext: '#475569',
+          accent: '#2563eb',
+          accent2: '#f59e0b',
+          cardBg: '#f1f5f9',
+          cardBorder: '#cbd5e1',
+          isDark: false,
+          pptxBg: 'FFFFFF',
+          pptxText: '0F172A',
+          pptxAccent: '2563EB'
+        },
+        {
+          id: 'chalkboard',
+          nameAr: 'سبورة خضراء',
+          nameEn: 'Chalkboard',
+          bg: '#143326',
+          bg2: '#0e261c',
+          grid: 'rgba(255, 255, 255, 0.05)',
+          text: '#f8fafc',
+          subtext: '#cbd5e1',
+          accent: '#fde047',
+          accent2: '#4ade80',
+          cardBg: 'rgba(255,255,255,0.08)',
+          cardBorder: 'rgba(253,224,71,0.35)',
+          isDark: true,
+          pptxBg: '143326',
+          pptxText: 'F8FAFC',
+          pptxAccent: 'FDE047'
+        },
+        {
+          id: 'royal_ppt',
+          nameAr: 'باوربوينت ملكي',
+          nameEn: 'Royal PPT',
+          bg: '#0f172a',
+          bg2: '#1e1b4b',
+          grid: 'rgba(245, 158, 11, 0.07)',
+          text: '#ffffff',
+          subtext: '#cbd5e1',
+          accent: '#f59e0b',
+          accent2: '#38bdf8',
+          cardBg: 'rgba(30, 41, 59, 0.85)',
+          cardBorder: 'rgba(245, 158, 11, 0.45)',
+          isDark: true,
+          pptxBg: '0F172A',
+          pptxText: 'FFFFFF',
+          pptxAccent: 'F59E0B'
+        },
+        {
+          id: 'warm_paper',
+          nameAr: 'ورق دافئ',
+          nameEn: 'Warm Paper',
+          bg: '#fdf6e7',
+          bg2: '#f6ead2',
+          grid: 'rgba(180, 83, 9, 0.09)',
+          text: '#292524',
+          subtext: '#57534e',
+          accent: '#b45309',
+          accent2: '#0f766e',
+          cardBg: '#fffbeb',
+          cardBorder: '#d6c4a5',
+          isDark: false,
+          pptxBg: 'FDF6E7',
+          pptxText: '292524',
+          pptxAccent: 'B45309'
+        },
+        {
+          id: 'cinema_dark',
+          nameAr: 'سينمائي حديث',
+          nameEn: 'Cinema Modern',
+          bg: '#090d16',
+          bg2: '#111827',
+          grid: 'rgba(56, 189, 248, 0.08)',
+          text: '#f8fafc',
+          subtext: '#94a3b8',
+          accent: '#38bdf8',
+          accent2: '#a855f7',
+          cardBg: 'rgba(17, 24, 39, 0.9)',
+          cardBorder: 'rgba(56, 189, 248, 0.4)',
+          isDark: true,
+          pptxBg: '090D16',
+          pptxText: 'F8FAFC',
+          pptxAccent: '38BDF8'
+        },
+        {
+          id: 'blueprint',
+          nameAr: 'مخطط هندسي',
+          nameEn: 'Blueprint',
+          bg: '#0c2d57',
+          bg2: '#082040',
+          grid: 'rgba(147, 197, 253, 0.16)',
+          text: '#ffffff',
+          subtext: '#bfdbfe',
+          accent: '#38bdf8',
+          accent2: '#facc15',
+          cardBg: 'rgba(12, 45, 87, 0.72)',
+          cardBorder: 'rgba(147, 197, 253, 0.45)',
+          isDark: true,
+          pptxBg: '0C2D57',
+          pptxText: 'FFFFFF',
+          pptxAccent: '38BDF8'
+        }
+      ];
+
+      const POINTERS = [
+        { id: 'hand', nameAr: 'يد وقلم', nameEn: 'Marker Hand', icon: '✍️' },
+        { id: 'laser', nameAr: 'ليزر أحمر', nameEn: 'Red Laser', icon: '🔴' },
+        { id: 'none', nameAr: 'باوربوينت ناعم', nameEn: 'Clean PPT', icon: '✨' }
+      ];
+
+      const TRANSITIONS = [
+        { id: 'zoom', nameAr: 'زوم كاميرا', nameEn: 'Camera Zoom' },
+        { id: 'slide', nameAr: 'انزلاق', nameEn: 'Slide Push' },
+        { id: 'fade', nameAr: 'تلاشي ناعم', nameEn: 'Smooth Fade' }
+      ];
+
+      const FONTS = [
+        { id: 'Cairo', nameAr: 'القاهرة العصري', nameEn: 'Cairo Modern' },
+        { id: 'Tajawal', nameAr: 'تجوال الناعم', nameEn: 'Tajawal Clean' },
+        { id: 'Amiri', nameAr: 'أميري الكلاسيكي', nameEn: 'Amiri Classic' },
+        { id: 'Changa', nameAr: 'شانجا العريض', nameEn: 'Changa Bold' }
+      ];
+
+      const LAYOUTS = [
+        { id: 'cover', nameAr: 'غلاف درس', nameEn: 'Cover', icon: '🎯' },
+        { id: 'bullets', nameAr: 'نقاط شرح', nameEn: 'Key Points', icon: '📝' },
+        { id: 'compare', nameAr: 'مقارنة', nameEn: 'Compare', icon: '⚖️' },
+        { id: 'timeline', nameAr: 'خط زمني', nameEn: 'Timeline', icon: '⏳' },
+        { id: 'mindmap', nameAr: 'خريطة ذهنية', nameEn: 'Mind Map', icon: '🧠' },
+        { id: 'stats', nameAr: 'أرقام وإحصائيات', nameEn: 'Stats & KPI', icon: '📊' },
+        { id: 'rule', nameAr: 'قاعدة / قانون', nameEn: 'Golden Rule', icon: '⭐' },
+        { id: 'quiz', nameAr: 'سؤال تفاعلي', nameEn: 'Quiz Slide', icon: '❓' }
+      ];
+
+      const ICONS = [
+        { id: 'book', labelAr: 'كتاب', labelEn: 'Book' },
+        { id: 'bulb', labelAr: 'فكرة', labelEn: 'Idea' },
+        { id: 'globe', labelAr: 'كرة أرضية', labelEn: 'Globe' },
+        { id: 'clock', labelAr: 'تاريخ/وقت', labelEn: 'History' },
+        { id: 'atom', labelAr: 'علوم', labelEn: 'Science' },
+        { id: 'target', labelAr: 'هدف', labelEn: 'Target' },
+        { id: 'scale', labelAr: 'مقارنة', labelEn: 'Balance' },
+        { id: 'crown', labelAr: 'تفوق', labelEn: 'Crown' },
+        { id: 'pen', labelAr: 'قلم', labelEn: 'Pen' },
+        { id: 'chart', labelAr: 'بياني', labelEn: 'Chart' },
+        { id: 'map', labelAr: 'خريطة', labelEn: 'Map' },
+        { id: 'star', labelAr: 'امتياز', labelEn: 'Star' }
+      ];
+
+      // ---------- 3 RICH LESSON PRESETS ----------
+      const LESSON_PRESETS = [
+        {
+          id: 'history_demo',
+          nameAr: 'درس تاريخ (خط زمني + مقارنة)',
+          nameEn: 'History Lesson (Timeline + Compare)',
+          badgeAr: '4 شرائح • جاهز',
+          surface: 'whiteboard',
+          pointer: 'hand',
+          slides: [
+            {
+              id: 's1', layout: 'cover', duration: 5, icon: 'crown',
+              title: 'الحملة الفرنسية على مصر',
+              subtitle: 'ملخص تفاعلي شامل في 3 دقائق • الصف الثالث الإعدادي',
+              bullets: [], leftTitle: '', leftItems: '', rightTitle: '', rightItems: '',
+              timeline: [], quizQ: '', quizOpts: ['', '', ''], quizCorrect: 0,
+              audioUrl: null, audioBlob: null
+            },
+            {
+              id: 's2', layout: 'bullets', duration: 6, icon: 'bulb',
+              title: 'أهم أسباب الحملة الفرنسية',
+              subtitle: 'ركز على النقاط الثلاثة للامتحان',
+              bullets: [
+                'تعويض فرنسا عن فقدان مستعمراتها في الشرق',
+                'قطع الطريق بين إنجلترا ومستعمراتها في الهند',
+                'إنشاء مستعمرة فرنسية كبرى قاعدتها مصر'
+              ],
+              leftTitle: '', leftItems: '', rightTitle: '', rightItems: '',
+              timeline: [], quizQ: '', quizOpts: ['', '', ''], quizCorrect: 0,
+              audioUrl: null, audioBlob: null
+            },
+            {
+              id: 's3', layout: 'timeline', duration: 7, icon: 'clock',
+              title: 'الخط الزمني لأبرز الأحداث',
+              subtitle: 'احفظ التواريخ بالترتيب بسهولة',
+              bullets: [], leftTitle: '', leftItems: '', rightTitle: '', rightItems: '',
+              timeline: [
+                { year: 'يوليو 1798', label: 'وصول الحملة الإسكندرية ومعركة إمبابة' },
+                { year: 'أغسطس 1798', label: 'موقعة أبي قير البحرية وتحطيم الأسطول' },
+                { year: 'سبتمبر 1801', label: 'جلاء الحملة الفرنسية نهائياً عن مصر' }
+              ],
+              quizQ: '', quizOpts: ['', '', ''], quizCorrect: 0,
+              audioUrl: null, audioBlob: null
+            },
+            {
+              id: 's4', layout: 'quiz', duration: 6, icon: 'target',
+              title: 'اختبر فهمك في 5 ثوانٍ',
+              subtitle: 'سؤال متوقع في الامتحان',
+              bullets: [], leftTitle: '', leftItems: '', rightTitle: '', rightItems: '',
+              timeline: [],
+              quizQ: 'ما المعركة التي تحطم فيها الأسطول الفرنسي بالكامل؟',
+              quizOpts: ['معركة شبراخيت', 'موقعة أبي قير البحرية', 'معركة إمبابة'],
+              quizCorrect: 1,
+              audioUrl: null, audioBlob: null
+            }
+          ]
+        },
+        {
+          id: 'science_demo',
+          nameAr: 'درس علوم (باوربوينت ملكي)',
+          nameEn: 'Science Lesson (Royal PPT)',
+          badgeAr: '3 شرائح • مقارنة',
+          surface: 'royal_ppt',
+          pointer: 'laser',
+          slides: [
+            {
+              id: 'sc1', layout: 'cover', duration: 5, icon: 'atom',
+              title: 'الخلية النباتية والخلية الحيوانية',
+              subtitle: 'شرح بصري سريع بأسلوب الباوربوينت السينمائي',
+              bullets: [], leftTitle: '', leftItems: '', rightTitle: '', rightItems: '',
+              timeline: [], quizQ: '', quizOpts: ['', '', ''], quizCorrect: 0,
+              audioUrl: null, audioBlob: null
+            },
+            {
+              id: 'sc2', layout: 'compare', duration: 7, icon: 'scale',
+              title: 'أهم الفروق الجوهرية بين الخليتين',
+              subtitle: 'مقارنة سريعة تحفظها من أول نظرة',
+              bullets: [],
+              leftTitle: 'الخلية النباتية',
+              leftItems: 'يوجد بها جدار خلوي صلب\nتحتوي على بلاستيدات خضراء\nفجوة عصارية واحدة كبيرة',
+              rightTitle: 'الخلية الحيوانية',
+              rightItems: 'لا يوجد بها جدار خلوي\nلا تحتوي على بلاستيدات خضراء\nفجوات صغيرة متعددة',
+              timeline: [], quizQ: '', quizOpts: ['', '', ''], quizCorrect: 0,
+              audioUrl: null, audioBlob: null
+            },
+            {
+              id: 'sc3', layout: 'quiz', duration: 6, icon: 'star',
+              title: 'سؤال سريع للأذكياء',
+              subtitle: 'تثبيت المعلومة فوراً',
+              bullets: [], leftTitle: '', leftItems: '', rightTitle: '', rightItems: '',
+              timeline: [],
+              quizQ: 'أي جزء مسؤول عن عملية البناء الضوئي في النبات؟',
+              quizOpts: ['البلاستيدات الخضراء', 'الميتوكوندريا', 'الغشاء البلازمي'],
+              quizCorrect: 0,
+              audioUrl: null, audioBlob: null
+            }
+          ]
+        },
+        {
+          id: 'chalk_demo',
+          nameAr: 'شرح سبورة خضراء (قواعد إنجليزي)',
+          nameEn: 'Chalkboard Grammar Lesson',
+          badgeAr: '3 شرائح • سبورة',
+          surface: 'chalkboard',
+          pointer: 'hand',
+          slides: [
+            {
+              id: 'ch1', layout: 'cover', duration: 5, icon: 'book',
+              title: 'الفرق بين Present Simple و Continuous',
+              subtitle: 'افهم القاعدة في دقيقتين بدون تعقيد',
+              bullets: [], leftTitle: '', leftItems: '', rightTitle: '', rightItems: '',
+              timeline: [], quizQ: '', quizOpts: ['', '', ''], quizCorrect: 0,
+              audioUrl: null, audioBlob: null
+            },
+            {
+              id: 'ch2', layout: 'compare', duration: 7, icon: 'pen',
+              title: 'متى نستخدم كل زمن؟',
+              subtitle: 'القاعدة الذهبية مع مثال واضح',
+              bullets: [],
+              leftTitle: 'Present Simple (المضارع البسيط)',
+              leftItems: 'للعادات والحقائق الثابتة\nالكلمات: always / every day\nمثال: I study every night.',
+              rightTitle: 'Present Continuous (المستمر)',
+              rightItems: 'لحدث يقع الآن لحظة الكلام\nالكلمات: now / look / listen\nمثال: I am studying now.',
+              timeline: [], quizQ: '', quizOpts: ['', '', ''], quizCorrect: 0,
+              audioUrl: null, audioBlob: null
+            },
+            {
+              id: 'ch3', layout: 'bullets', duration: 6, icon: 'crown',
+              title: 'خلاصة الامتحان في 3 سطور',
+              subtitle: 'مفتاح الإجابة الصحيحة دائماً',
+              bullets: [
+                'ابحث أولاً عن الكلمة الدالة داخل الجملة',
+                'مع المفرد (He/She/It) نضيف s في المضارع البسيط',
+                'في المستمر لا تنسَ (am / is / are + V-ing)'
+              ],
+              leftTitle: '', leftItems: '', rightTitle: '', rightItems: '',
+              timeline: [], quizQ: '', quizOpts: ['', '', ''], quizCorrect: 0,
+              audioUrl: null, audioBlob: null
+            }
+          ]
+        }
+      ];
+
+      // ---------- APP STATE ----------
+      const state = {
+        lang: 'ar',
+        aspect: '16:9', // '16:9' or '9:16'
+        surfaceId: 'whiteboard',
+        pointerId: 'hand',
+        transitionId: 'zoom',
+        sfxEnabled: true,
+        showBrand: true,
+        brandText: 'أستاذ موشن التعليمي',
+        activeTab: 1,
+        slides: JSON.parse(JSON.stringify(LESSON_PRESETS[0].slides)),
+        currentSlideIdx: 0,
+        // Playback state
+        isPlaying: false,
+        playMode: 'single', // 'single' or 'all'
+        slideTime: 5.0,
+        lastFrameTs: 0,
+        rafId: null,
+        // Transition state
+        prevSlideSnapshot: null,
+        transProgress: 1,
+        // Voice recording state
+        isRecording: false,
+        mediaRecorder: null,
+        recChunks: [],
+        recStartTs: 0,
+        activeAudioEl: null,
+        // Freehand Draw & PRO state
+        drawMode: false,
+        inkColor: '#ef4444',
+        inkHighlighter: false,
+        isDrawingNow: false,
+        isPro: false,
+        playSpeed: 1,
+        wordWriteMode: true,
+        fontFamily: 'Cairo',
+        imgCache: {},
+        // Export state
+        isExporting: false,
+        // Web Audio SFX
+        audioCtx: null,
+        lastScratchTs: 0,
+        quizChimedForSlide: -1
+      };
+
+      // ---------- DOM REFS ----------
+      const canvas = document.getElementById('lessonCanvas');
+      const ctx = canvas.getContext('2d');
+      const playAllBtn = document.getElementById('playAllBtn');
+      const playAllIcon = document.getElementById('playAllIcon');
+      const playAllLabel = document.getElementById('playAllLabel');
+      const replaySlideBtn = document.getElementById('replaySlideBtn');
+      const prevSlideBtn = document.getElementById('prevSlideBtn');
+      const nextSlideBtn = document.getElementById('nextSlideBtn');
+      const slideCounterBadge = document.getElementById('slideCounterBadge');
+      const progressScrubber = document.getElementById('progressScrubber');
+      const timeLabel = document.getElementById('timeLabel');
+      const totalDurLabel = document.getElementById('totalDurLabel');
+
+      const aspectToggleBtn = document.getElementById('aspectToggleBtn');
+      const sfxToggleBtn = document.getElementById('sfxToggleBtn');
+      const langToggleBtn = document.getElementById('langToggleBtn');
+
+      const tabBtns = [document.getElementById('tabBtn1'), document.getElementById('tabBtn2'), document.getElementById('tabBtn3')];
+      const tabPanels = [document.getElementById('tabPanel1'), document.getElementById('tabPanel2'), document.getElementById('tabPanel3')];
+
+      const presetGrid = document.getElementById('presetGrid');
+      const surfaceGrid = document.getElementById('surfaceGrid');
+      const pointerGrid = document.getElementById('pointerGrid');
+      const transitionGrid = document.getElementById('transitionGrid');
+      const brandInput = document.getElementById('brandInput');
+      const toggleBrandBtn = document.getElementById('toggleBrandBtn');
+
+      const slideStrip = document.getElementById('slideStrip');
+      const addSlideBtn = document.getElementById('addSlideBtn');
+      const dupSlideBtn = document.getElementById('dupSlideBtn');
+      const delSlideBtn = document.getElementById('delSlideBtn');
+      const editingSlideTitle = document.getElementById('editingSlideTitle');
+      const slideDurText = document.getElementById('slideDurText');
+      const slideDurInput = document.getElementById('slideDurInput');
+      const layoutGrid = document.getElementById('layoutGrid');
+      const inpSlideTitle = document.getElementById('inpSlideTitle');
+      const inpSlideSubtitle = document.getElementById('inpSlideSubtitle');
+      const dynamicFieldsWrap = document.getElementById('dynamicFieldsWrap');
+      const iconGrid = document.getElementById('iconGrid');
+      const autoSplitInput = document.getElementById('autoSplitInput');
+      const autoSplitBtn = document.getElementById('autoSplitBtn');
+
+      const recordVoiceBtn = document.getElementById('recordVoiceBtn');
+      const recDot = document.getElementById('recDot');
+      const recLabel = document.getElementById('recLabel');
+      const uploadVoiceInput = document.getElementById('uploadVoiceInput');
+      const clearVoiceBtn = document.getElementById('clearVoiceBtn');
+      const voiceStatusBadge = document.getElementById('voiceStatusBadge');
+      const slideAudioPreview = document.getElementById('slideAudioPreview');
+
+      const exportVideoBtn = document.getElementById('exportVideoBtn');
+      const exportPptxBtn = document.getElementById('exportPptxBtn');
+      const exportPngBtn = document.getElementById('exportPngBtn');
+      const exportProgressWrap = document.getElementById('exportProgressWrap');
+      const exportStatusText = document.getElementById('exportStatusText');
+      const exportPctText = document.getElementById('exportPctText');
+      const exportBarFill = document.getElementById('exportBarFill');
+
+      const drawModeBtn = document.getElementById('drawModeBtn');
+      const undoDrawBtn = document.getElementById('undoDrawBtn');
+      const clearDrawBtn = document.getElementById('clearDrawBtn');
+      const slideImageInput = document.getElementById('slideImageInput');
+      const clearSlideImgBtn = document.getElementById('clearSlideImgBtn');
+      const imgUploadStatus = document.getElementById('imgUploadStatus');
+      const saveProjectBtn = document.getElementById('saveProjectBtn');
+      const loadProjectInput = document.getElementById('loadProjectInput');
+      const proModalBtn = document.getElementById('proModalBtn');
+      const proModal = document.getElementById('proModal');
+      const closeProModalBtn = document.getElementById('closeProModalBtn');
+      const proCodeInput = document.getElementById('proCodeInput');
+      const activateProBtn = document.getElementById('activateProBtn');
+      const speedBtn = document.getElementById('speedBtn');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      const toggleWordWriteBtn = document.getElementById('toggleWordWriteBtn');
+      const moveLeftBtn = document.getElementById('moveLeftBtn');
+      const inpSpeakerNotes = document.getElementById('inpSpeakerNotes');
+      const teleprompterLiveText = document.getElementById('teleprompterLiveText');
+      const fontGrid = document.getElementById('fontGrid');
+      const exportPdfBtn = document.getElementById('exportPdfBtn');
+      const exportCarouselBtn = document.getElementById('exportCarouselBtn');
+      const toastBox = document.getElementById('toastBox');
+      const toastIcon = document.getElementById('toastIcon');
+      const toastMsg = document.getElementById('toastMsg');
+      let toastTimer = null;
+
+      function showToast(msg, icon = '✨') {
+        toastIcon.textContent = icon;
+        toastMsg.textContent = msg;
+        toastBox.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastBox.classList.remove('show'), 2800);
+      }
+
+      // ---------- WEB AUDIO SFX ENGINE (Zero Music, Pure Marker/Chalk/Chime SFX) ----------
+      function ensureAudioCtx() {
+        if (!state.audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) state.audioCtx = new AC();
+        }
+        if (state.audioCtx && state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume().catch(() => {});
+        }
+        return state.audioCtx;
+      }
+
+      function playScratchSfx(destNode = null) {
+        if (!state.sfxEnabled) return;
+        const nowMs = performance.now();
+        if (nowMs - state.lastScratchTs < 120) return;
+        state.lastScratchTs = nowMs;
+        const ac = ensureAudioCtx();
+        if (!ac) return;
+        const dur = 0.055;
+        const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (data.length * 0.45));
+        }
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const filter = ac.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = state.surfaceId === 'chalkboard' ? 1400 : 2600;
+        filter.Q.value = 3.2;
+        const gain = ac.createGain();
+        gain.gain.value = 0.055;
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(destNode || ac.destination);
+        src.start();
+      }
+
+      function playChimeSfx(destNode = null) {
+        if (!state.sfxEnabled) return;
+        const ac = ensureAudioCtx();
+        if (!ac) return;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, ac.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(990, ac.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ac.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.32);
+        osc.connect(gain);
+        gain.connect(destNode || ac.destination);
+        osc.start();
+        osc.stop(ac.currentTime + 0.34);
+      }
+
+      function playWhooshSfx(destNode = null) {
+        if (!state.sfxEnabled) return;
+        const ac = ensureAudioCtx();
+        if (!ac) return;
+        const dur = 0.18;
+        const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / data.length) * Math.PI);
+        }
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const filter = ac.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(450, ac.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(1600, ac.currentTime + dur);
+        const gain = ac.createGain();
+        gain.gain.value = 0.06;
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(destNode || ac.destination);
+        src.start();
+      }
+
+      // ---------- HELPER: Easing & Text Wrapping ----------
+      function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+      function easeOutCubic(t) { return 1 - Math.pow(1 - clamp(t, 0, 1), 3); }
+      function easeOutBack(t) {
+        const c1 = 1.70158, c3 = c1 + 1;
+        const x = clamp(t, 0, 1);
+        return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+      }
+
+      function getSurface() {
+        return SURFACES.find(s => s.id === state.surfaceId) || SURFACES[0];
+      }
+
+      function getCurrentSlide() {
+        return state.slides[state.currentSlideIdx] || state.slides[0];
+      }
+
+      function wrapLines(context, text, maxWidth) {
+        if (!text) return [];
+        const words = String(text).split(/\s+/);
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (context.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function revealWords(text, prog) {
+        if (!text) return '';
+        if (!state.wordWriteMode || prog >= 0.99) return text;
+        const words = String(text).split(/\s+/);
+        const count = Math.max(1, Math.ceil(clamp(prog, 0, 1) * words.length));
+        return words.slice(0, count).join(' ');
+      }
+
+      function drawRoundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      // ---------- PROGRESSIVE STROKE-BY-STROKE VECTOR ICONS ----------
+      function getIconStrokes(iconId) {
+        // Coordinates normalized in [-1, 1] space
+        const map = {
+          book: [
+            [[-0.85, -0.55], [-0.05, -0.4], [-0.05, 0.65], [-0.85, 0.5], [-0.85, -0.55]],
+            [[0.85, -0.55], [0.05, -0.4], [0.05, 0.65], [0.85, 0.5], [0.85, -0.55]],
+            [[-0.65, -0.15], [-0.22, -0.08]],
+            [[-0.65, 0.12], [-0.22, 0.19]],
+            [[0.22, -0.08], [0.65, -0.15]],
+            [[0.22, 0.19], [0.65, 0.12]]
+          ],
+          bulb: [
+            [[0, -0.82], [0.42, -0.7], [0.62, -0.32], [0.48, 0.12], [0.25, 0.38], [0.25, 0.56], [-0.25, 0.56], [-0.25, 0.38], [-0.48, 0.12], [-0.62, -0.32], [-0.42, -0.7], [0, -0.82]],
+            [[-0.22, 0.72], [0.22, 0.72]],
+            [[-0.14, 0.86], [0.14, 0.86]],
+            [[0, -0.35], [0, 0.18]],
+            [[-0.18, -0.18], [0, -0.35], [0.18, -0.18]]
+          ],
+          globe: [
+            Array.from({ length: 25 }, (_, i) => [Math.cos((i / 24) * Math.PI * 2) * 0.78, Math.sin((i / 24) * Math.PI * 2) * 0.78]),
+            Array.from({ length: 19 }, (_, i) => [Math.cos((i / 18) * Math.PI * 2) * 0.36, Math.sin((i / 18) * Math.PI * 2) * 0.78]),
+            [[-0.78, 0], [0.78, 0]],
+            [[-0.68, -0.38], [0.68, -0.38]],
+            [[-0.68, 0.38], [0.68, 0.38]]
+          ],
+          clock: [
+            Array.from({ length: 25 }, (_, i) => [Math.cos((i / 24) * Math.PI * 2) * 0.78, Math.sin((i / 24) * Math.PI * 2) * 0.78]),
+            [[0, -0.52], [0, 0], [0.42, 0.22]],
+            [[-0.12, -0.92], [0.12, -0.92]]
+          ],
+          atom: [
+            Array.from({ length: 25 }, (_, i) => {
+              const a = (i / 24) * Math.PI * 2;
+              return [Math.cos(a) * 0.85, Math.sin(a) * 0.32];
+            }),
+            Array.from({ length: 25 }, (_, i) => {
+              const a = (i / 24) * Math.PI * 2;
+              const x = Math.cos(a) * 0.85, y = Math.sin(a) * 0.32;
+              const r = Math.PI / 3;
+              return [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)];
+            }),
+            Array.from({ length: 25 }, (_, i) => {
+              const a = (i / 24) * Math.PI * 2;
+              const x = Math.cos(a) * 0.85, y = Math.sin(a) * 0.32;
+              const r = -Math.PI / 3;
+              return [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)];
+            })
+          ],
+          target: [
+            Array.from({ length: 25 }, (_, i) => [Math.cos((i / 24) * Math.PI * 2) * 0.8, Math.sin((i / 24) * Math.PI * 2) * 0.8]),
+            Array.from({ length: 21 }, (_, i) => [Math.cos((i / 20) * Math.PI * 2) * 0.48, Math.sin((i / 20) * Math.PI * 2) * 0.48]),
+            Array.from({ length: 15 }, (_, i) => [Math.cos((i / 14) * Math.PI * 2) * 0.18, Math.sin((i / 14) * Math.PI * 2) * 0.18]),
+            [[0.12, -0.12], [0.85, -0.85]]
+          ],
+          scale: [
+            [[0, -0.75], [0, 0.72]],
+            [[-0.45, 0.72], [0.45, 0.72]],
+            [[-0.75, -0.38], [0.75, -0.38]],
+            [[-0.75, -0.38], [-0.92, 0.18], [-0.58, 0.18], [-0.75, -0.38]],
+            [[0.75, -0.38], [0.58, 0.18], [0.92, 0.18], [0.75, -0.38]]
+          ],
+          crown: [
+            [[-0.82, 0.45], [-0.88, -0.35], [-0.4, 0.05], [0, -0.58], [0.4, 0.05], [0.88, -0.35], [0.82, 0.45], [-0.82, 0.45]],
+            [[-0.78, 0.65], [0.78, 0.65]]
+          ],
+          pen: [
+            [[-0.7, 0.7], [-0.52, 0.25], [0.48, -0.75], [0.75, -0.48], [-0.25, 0.52], [-0.7, 0.7]],
+            [[0.22, -0.49], [0.49, -0.22]],
+            [[-0.75, 0.82], [0.75, 0.82]]
+          ],
+          chart: [
+            [[-0.8, -0.75], [-0.8, 0.75], [0.85, 0.75]],
+            [[-0.55, 0.75], [-0.55, 0.15], [-0.28, 0.15], [-0.28, 0.75]],
+            [[-0.08, 0.75], [-0.08, -0.2], [0.19, -0.2], [0.19, 0.75]],
+            [[0.39, 0.75], [0.39, -0.58], [0.66, -0.58], [0.66, 0.75]]
+          ],
+          map: [
+            [[-0.82, -0.55], [-0.28, -0.75], [0.28, -0.52], [0.82, -0.72], [0.82, 0.58], [0.28, 0.76], [-0.28, 0.54], [-0.82, 0.74], [-0.82, -0.55]],
+            [[-0.28, -0.75], [-0.28, 0.54]],
+            [[0.28, -0.52], [0.28, 0.76]]
+          ],
+          star: [
+            Array.from({ length: 11 }, (_, i) => {
+              const r = i % 2 === 0 ? 0.82 : 0.36;
+              const a = -Math.PI / 2 + (i * Math.PI) / 5;
+              return [Math.cos(a) * r, Math.sin(a) * r];
+            })
+          ]
+        };
+        return map[iconId] || map.bulb;
+      }
+
+      function drawProgressiveIcon(c, iconId, cx, cy, radius, progress, color, lineWidth) {
+        const strokes = getIconStrokes(iconId);
+        const totalSegs = strokes.reduce((acc, s) => acc + Math.max(1, s.length - 1), 0);
+        const targetSegs = clamp(progress, 0, 1) * totalSegs;
+        let drawn = 0;
+        let tip = null;
+
+        c.save();
+        c.strokeStyle = color;
+        c.lineWidth = lineWidth;
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+
+        for (const stroke of strokes) {
+          if (drawn >= targetSegs) break;
+          c.beginPath();
+          for (let i = 0; i < stroke.length; i++) {
+            const px = cx + stroke[i][0] * radius;
+            const py = cy + stroke[i][1] * radius;
+            if (i === 0) {
+              c.moveTo(px, py);
+              tip = { x: px, y: py };
+            } else {
+              const segRemaining = targetSegs - drawn;
+              if (segRemaining >= 1) {
+                c.lineTo(px, py);
+                tip = { x: px, y: py };
+                drawn += 1;
+              } else if (segRemaining > 0) {
+                const prevX = cx + stroke[i - 1][0] * radius;
+                const prevY = cy + stroke[i - 1][1] * radius;
+                const ix = prevX + (px - prevX) * segRemaining;
+                const iy = prevY + (py - prevY) * segRemaining;
+                c.lineTo(ix, iy);
+                tip = { x: ix, y: iy };
+                drawn = targetSegs;
+                break;
+              }
+            }
+          }
+          c.stroke();
+        }
+        c.restore();
+        return tip;
+      }
+
+      // ---------- HAND MARKER / RED LASER POINTER OVERLAY ----------
+      function drawPointer(c, x, y, pointerId, isDark) {
+        if (pointerId === 'none' || x == null || y == null) return;
+        c.save();
+        if (pointerId === 'laser') {
+          const grad = c.createRadialGradient(x, y, 2, x, y, 24);
+          grad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+          grad.addColorStop(0.25, 'rgba(239, 68, 68, 0.9)');
+          grad.addColorStop(0.6, 'rgba(239, 68, 68, 0.35)');
+          grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          c.fillStyle = grad;
+          c.beginPath();
+          c.arc(x, y, 24, 0, Math.PI * 2);
+          c.fill();
+        } else if (pointerId === 'hand') {
+          // Articulated Marker & Stylized Hand
+          c.translate(x, y);
+          c.rotate(-0.42);
+          // Marker Nib
+          c.fillStyle = isDark ? '#fde047' : '#1d4ed8';
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.lineTo(12, 6);
+          c.lineTo(12, -6);
+          c.closePath();
+          c.fill();
+          // Marker Barrel
+          c.fillStyle = '#0f172a';
+          drawRoundRect(c, 12, -9, 78, 18, 5);
+          c.fill();
+          c.fillStyle = '#f59e0b';
+          c.fillRect(26, -9, 14, 18);
+          // Stylized Hand gripping marker
+          c.fillStyle = '#f1c29b';
+          c.strokeStyle = '#c68b59';
+          c.lineWidth = 2.5;
+          c.beginPath();
+          c.ellipse(66, 16, 36, 22, 0.25, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          // Thumb
+          c.beginPath();
+          c.ellipse(46, -5, 18, 9, -0.2, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+        }
+        c.restore();
+      }
+
+      // ---------- RENDER A SINGLE SLIDE ONTO ANY CONTEXT ----------
+      function renderSlideFrame(c, slide, localTime, W, H, surface, pointerId, isRtl) {
+        const dur = Math.max(2, Number(slide.duration) || 6);
+        const p = clamp(localTime / dur, 0, 1);
+        const isVert = H > W;
+        const pad = isVert ? W * 0.075 : W * 0.065;
+        const F = `${state.fontFamily || "Cairo"}, Cairo, Inter, sans-serif`;
+        let pointerPos = null;
+        let drawingActive = false;
+
+        // 1. Background + Subtle Grid + Executive Accent Bars
+        const grad = c.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, surface.bg);
+        grad.addColorStop(1, surface.bg2);
+        c.fillStyle = grad;
+        c.fillRect(0, 0, W, H);
+
+        // Subtle grid
+        c.strokeStyle = surface.grid;
+        c.lineWidth = 1;
+        const step = isVert ? 42 : 48;
+        c.beginPath();
+        for (let gx = 0; gx < W; gx += step) { c.moveTo(gx, 0); c.lineTo(gx, H); }
+        for (let gy = 0; gy < H; gy += step) { c.moveTo(0, gy); c.lineTo(W, gy); }
+        c.stroke();
+
+        // Top luxury accent strip
+        c.fillStyle = surface.accent;
+        c.fillRect(0, 0, W * easeOutCubic(p * 3.5), 7);
+
+        // Slide number badge (corner)
+        c.save();
+        const badgeW = 96, badgeH = 34;
+        const bx = isRtl ? pad : W - pad - badgeW;
+        const by = 24;
+        c.fillStyle = surface.cardBg;
+        c.strokeStyle = surface.cardBorder;
+        c.lineWidth = 1.5;
+        drawRoundRect(c, bx, by, badgeW, badgeH, 17);
+        c.fill();
+        c.stroke();
+        c.fillStyle = surface.accent;
+        c.font = `800 16px ${F}`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        const sIdx = state.slides.indexOf(slide);
+        c.fillText(`${sIdx >= 0 ? sIdx + 1 : 1} / ${state.slides.length}`, bx + badgeW / 2, by + badgeH / 2 + 1);
+        c.restore();
+
+        // 2. LAYOUT-SPECIFIC RENDERING
+        const dirAlign = isRtl ? 'right' : 'left';
+
+        if (slide.layout === 'cover') {
+          const iconProg = clamp(p / 0.45, 0, 1);
+          const titleProg = clamp((p - 0.18) / 0.35, 0, 1);
+          const subProg = clamp((p - 0.48) / 0.3, 0, 1);
+
+          const iconR = isVert ? W * 0.18 : H * 0.17;
+          const iconCx = W / 2;
+          const iconCy = isVert ? H * 0.31 : H * 0.32;
+
+          // Soft halo behind icon
+          c.save();
+          c.globalAlpha = 0.14 * easeOutCubic(iconProg);
+          c.fillStyle = surface.accent;
+          c.beginPath();
+          c.arc(iconCx, iconCy, iconR * 1.25, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+
+          const tip = drawProgressiveIcon(c, slide.icon || 'bulb', iconCx, iconCy, iconR, iconProg, surface.accent, isVert ? 6 : 7);
+          if (iconProg > 0.02 && iconProg < 0.98) { pointerPos = tip; drawingActive = true; }
+
+          // Title reveal
+          c.save();
+          c.globalAlpha = easeOutCubic(titleProg);
+          c.fillStyle = surface.text;
+          const titleSize = isVert ? 46 : 56;
+          c.font = `900 ${titleSize}px ${F}`;
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          const titleLines = wrapLines(c, slide.title || 'عنوان الدرس', W - pad * 2);
+          const startY = isVert ? H * 0.56 : H * 0.60;
+          titleLines.forEach((ln, idx) => {
+            c.fillText(ln, W / 2, startY + idx * (titleSize * 1.32) + (1 - easeOutCubic(titleProg)) * 22);
+          });
+
+          // Hand-drawn animated underline
+          const ulProg = clamp((p - 0.35) / 0.25, 0, 1);
+          if (ulProg > 0) {
+            const ulW = Math.min(W * 0.55, 420);
+            const ulY = startY + titleLines.length * (titleSize * 1.25) - 6;
+            c.strokeStyle = surface.accent2;
+            c.lineWidth = 6;
+            c.lineCap = 'round';
+            c.beginPath();
+            const sx = W / 2 - ulW / 2;
+            c.moveTo(sx, ulY);
+            c.lineTo(sx + ulW * easeOutCubic(ulProg), ulY);
+            c.stroke();
+            if (ulProg < 0.98) { pointerPos = { x: sx + ulW * easeOutCubic(ulProg), y: ulY }; drawingActive = true; }
+          }
+
+          // Subtitle pill
+          if (subProg > 0 && slide.subtitle) {
+            c.globalAlpha = easeOutCubic(subProg);
+            c.fillStyle = surface.subtext;
+            const subSize = isVert ? 24 : 26;
+            c.font = `700 ${subSize}px ${F}`;
+            const subLines = wrapLines(c, slide.subtitle, W - pad * 2.2);
+            const subY = startY + titleLines.length * (titleSize * 1.32) + 32;
+            subLines.forEach((ln, idx) => {
+              c.fillText(ln, W / 2, subY + idx * (subSize * 1.35));
+            });
+          }
+          c.restore();
+        }
+        else if (slide.layout === 'bullets') {
+          // Header
+          const headY = isVert ? 105 : 88;
+          const titleSize = isVert ? 36 : 42;
+          c.save();
+          c.fillStyle = surface.text;
+          c.font = `900 ${titleSize}px ${F}`;
+          c.textAlign = dirAlign;
+          c.textBaseline = 'top';
+          const textAnchorX = isRtl ? W - pad : pad;
+          c.fillText(slide.title || 'نقاط الشرح', textAnchorX, headY);
+
+          // Subtitle
+          if (slide.subtitle) {
+            c.fillStyle = surface.accent;
+            c.font = `700 ${isVert ? 20 : 22}px ${F}`;
+            c.fillText(slide.subtitle, textAnchorX, headY + titleSize + 10);
+          }
+
+          // Progressive Icon on opposite side
+          const iconProg = clamp(p / 0.3, 0, 1);
+          const iconR = isVert ? 68 : 96;
+          const iconCx = isVert ? W / 2 : (isRtl ? pad + iconR + 30 : W - pad - iconR - 30);
+          const iconCy = isVert ? H - 150 : H * 0.56;
+          const tipIcon = drawProgressiveIcon(c, slide.icon || 'bulb', iconCx, iconCy, iconR, iconProg, surface.accent, 5.5);
+          if (iconProg > 0.02 && iconProg < 0.98) { pointerPos = tipIcon; drawingActive = true; }
+
+          // Bullets
+          const items = (slide.bullets || []).filter(Boolean);
+          const areaW = isVert ? W - pad * 2 : W - pad * 2 - iconR * 2.5 - 30;
+          const cardX = isVert ? pad : (isRtl ? W - pad - areaW : pad);
+          const listStartY = isVert ? 225 : 195;
+          const cardH = isVert ? 112 : 98;
+          const gap = 18;
+
+          items.slice(0, 4).forEach((txt, i) => {
+            const startP = 0.22 + i * (0.68 / Math.max(1, items.length));
+            const itemP = clamp((p - startP) / 0.18, 0, 1);
+            if (itemP <= 0) return;
+
+            const cy = listStartY + i * (cardH + gap);
+            const slideOffset = (1 - easeOutCubic(itemP)) * (isRtl ? 35 : -35);
+
+            c.save();
+            c.globalAlpha = easeOutCubic(itemP);
+            c.fillStyle = surface.cardBg;
+            c.strokeStyle = surface.cardBorder;
+            c.lineWidth = 2;
+            drawRoundRect(c, cardX + slideOffset, cy, areaW, cardH, 18);
+            c.fill();
+            c.stroke();
+
+            // Number badge
+            const numCx = isRtl ? cardX + areaW - 38 + slideOffset : cardX + 38 + slideOffset;
+            const numCy = cy + cardH / 2;
+            c.fillStyle = surface.accent;
+            c.beginPath();
+            c.arc(numCx, numCy, 22, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = surface.isDark ? '#0b1120' : '#ffffff';
+            c.font = `900 22px ${F}`;
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText(String(i + 1), numCx, numCy + 1);
+
+            // Bullet Text
+            c.fillStyle = surface.text;
+            const fSize = isVert ? 23 : 24;
+            c.font = `700 ${fSize}px ${F}`;
+            c.textAlign = dirAlign;
+            const visibleTxt = revealWords(txt, itemP);
+            const lines = wrapLines(c, visibleTxt, areaW - 95);
+            const txtX = isRtl ? cardX + areaW - 76 + slideOffset : cardX + 76 + slideOffset;
+            const totalTextH = lines.length * (fSize * 1.3);
+            lines.forEach((ln, li) => {
+              c.fillText(ln, txtX, cy + (cardH - totalTextH) / 2 + li * (fSize * 1.3) + fSize * 0.55);
+            });
+            c.restore();
+
+            if (itemP > 0.05 && itemP < 0.96) {
+              pointerPos = { x: numCx, y: numCy };
+              drawingActive = true;
+            }
+          });
+          c.restore();
+        }
+        else if (slide.layout === 'compare') {
+          const headY = isVert ? 92 : 76;
+          c.save();
+          c.fillStyle = surface.text;
+          c.font = `900 ${isVert ? 34 : 40}px ${F}`;
+          c.textAlign = 'center';
+          c.textBaseline = 'top';
+          c.fillText(slide.title || 'مقارنة شاملة', W / 2, headY);
+          if (slide.subtitle) {
+            c.fillStyle = surface.accent;
+            c.font = `700 ${isVert ? 20 : 22}px ${F}`;
+            c.fillText(slide.subtitle, W / 2, headY + 50);
+          }
+
+          const colGap = 24;
+          const topY = isVert ? 205 : 178;
+          const colW = isVert ? W - pad * 2 : (W - pad * 2 - colGap) / 2;
+          const colH = isVert ? (H - topY - 95) / 2 - 12 : H - topY - 76;
+
+          const cols = [
+            {
+              title: slide.leftTitle || 'الجانب الأول',
+              items: (slide.leftItems || '').split('\n').filter(Boolean),
+              color: surface.accent,
+              x: isVert ? pad : (isRtl ? pad + colW + colGap : pad),
+              y: topY,
+              startP: 0.14
+            },
+            {
+              title: slide.rightTitle || 'الجانب الثاني',
+              items: (slide.rightItems || '').split('\n').filter(Boolean),
+              color: surface.accent2,
+              x: isVert ? pad : (isRtl ? pad : pad + colW + colGap),
+              y: isVert ? topY + colH + 24 : topY,
+              startP: 0.45
+            }
+          ];
+
+          cols.forEach((col) => {
+            const cp = clamp((p - col.startP) / 0.25, 0, 1);
+            if (cp <= 0) return;
+            c.save();
+            c.globalAlpha = easeOutCubic(cp);
+            c.fillStyle = surface.cardBg;
+            c.strokeStyle = col.color;
+            c.lineWidth = 3;
+            drawRoundRect(c, col.x, col.y, colW, colH, 20);
+            c.fill();
+            c.stroke();
+
+            // Header bar inside card
+            c.fillStyle = col.color;
+            drawRoundRect(c, col.x, col.y, colW, 56, 18);
+            c.fill();
+            c.fillStyle = surface.isDark ? '#0b1120' : '#ffffff';
+            c.font = `900 ${isVert ? 23 : 25}px ${F}`;
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText(col.title, col.x + colW / 2, col.y + 29);
+
+            // Items
+            c.fillStyle = surface.text;
+            const fSize = isVert ? 21 : 23;
+            c.font = `700 ${fSize}px ${F}`;
+            c.textAlign = dirAlign;
+            const ix = isRtl ? col.x + colW - 26 : col.x + 26;
+            let curY = col.y + 84;
+            col.items.slice(0, 4).forEach((it, idx) => {
+              const ip = clamp((p - (col.startP + 0.08 + idx * 0.09)) / 0.14, 0, 1);
+              if (ip <= 0) return;
+              c.globalAlpha = easeOutCubic(ip);
+              const lines = wrapLines(c, `• ${it}`, colW - 52);
+              lines.forEach((ln) => {
+                c.fillText(ln, ix, curY);
+                curY += fSize * 1.45;
+              });
+              curY += 10;
+              if (ip > 0.05 && ip < 0.96) {
+                pointerPos = { x: ix + (isRtl ? -40 : 40), y: curY - 22 };
+                drawingActive = true;
+              }
+            });
+            c.restore();
+          });
+          c.restore();
+        }
+        else if (slide.layout === 'timeline') {
+          const headY = isVert ? 95 : 78;
+          c.save();
+          c.fillStyle = surface.text;
+          c.font = `900 ${isVert ? 34 : 40}px ${F}`;
+          c.textAlign = 'center';
+          c.textBaseline = 'top';
+          c.fillText(slide.title || 'الخط الزمني', W / 2, headY);
+          if (slide.subtitle) {
+            c.fillStyle = surface.accent;
+            c.font = `700 ${isVert ? 20 : 22}px ${F}`;
+            c.fillText(slide.subtitle, W / 2, headY + 50);
+          }
+
+          const nodes = (slide.timeline || []).slice(0, 3);
+          const lineProg = clamp((p - 0.1) / 0.72, 0, 1);
+
+          if (!isVert) {
+            // Horizontal Cinematic Timeline
+            const lineY = H * 0.50;
+            const x1 = pad + 80;
+            const x2 = W - pad - 80;
+            const startX = isRtl ? x2 : x1;
+            const endX = isRtl ? x1 : x2;
+            const curX = startX + (endX - startX) * easeOutCubic(lineProg);
+
+            c.strokeStyle = surface.accent;
+            c.lineWidth = 6;
+            c.lineCap = 'round';
+            c.beginPath();
+            c.moveTo(startX, lineY);
+            c.lineTo(curX, lineY);
+            c.stroke();
+
+            if (lineProg > 0.02 && lineProg < 0.98) {
+              pointerPos = { x: curX, y: lineY };
+              drawingActive = true;
+            }
+
+            nodes.forEach((nd, i) => {
+              const frac = nodes.length === 1 ? 0.5 : i / (nodes.length - 1);
+              const nx = startX + (endX - startX) * frac;
+              const np = clamp((lineProg - frac * 0.8) / 0.25, 0, 1);
+              if (np <= 0) return;
+
+              c.save();
+              c.globalAlpha = easeOutCubic(np);
+              // Circle node
+              c.fillStyle = surface.accent2;
+              c.beginPath();
+              c.arc(nx, lineY, 20 * easeOutBack(np), 0, Math.PI * 2);
+              c.fill();
+              c.fillStyle = surface.isDark ? '#0b1120' : '#ffffff';
+              c.font = `900 18px ${F}`;
+              c.textAlign = 'center';
+              c.textBaseline = 'middle';
+              c.fillText(String(i + 1), nx, lineY + 1);
+
+              // Year pill above
+              c.fillStyle = surface.accent;
+              drawRoundRect(c, nx - 84, lineY - 82, 168, 42, 21);
+              c.fill();
+              c.fillStyle = surface.isDark ? '#0b1120' : '#ffffff';
+              c.font = `900 20px ${F}`;
+              c.fillText(nd.year || '', nx, lineY - 60);
+
+              // Description card below
+              const cw = 290, ch = 128;
+              c.fillStyle = surface.cardBg;
+              c.strokeStyle = surface.cardBorder;
+              c.lineWidth = 2;
+              drawRoundRect(c, nx - cw / 2, lineY + 42, cw, ch, 16);
+              c.fill();
+              c.stroke();
+              c.fillStyle = surface.text;
+              c.font = `700 21px ${F}`;
+              const lines = wrapLines(c, nd.label || '', cw - 30);
+              lines.forEach((ln, li) => {
+                c.fillText(ln, nx, lineY + 80 + li * 28);
+              });
+              c.restore();
+            });
+          } else {
+            // Vertical Timeline for 9:16 Reels
+            const lineX = isRtl ? W - pad - 44 : pad + 44;
+            const y1 = 230, y2 = H - 150;
+            const curY = y1 + (y2 - y1) * easeOutCubic(lineProg);
+            c.strokeStyle = surface.accent;
+            c.lineWidth = 6;
+            c.lineCap = 'round';
+            c.beginPath();
+            c.moveTo(lineX, y1);
+            c.lineTo(lineX, curY);
+            c.stroke();
+            if (lineProg > 0.02 && lineProg < 0.98) { pointerPos = { x: lineX, y: curY }; drawingActive = true; }
+
+            nodes.forEach((nd, i) => {
+              const frac = nodes.length === 1 ? 0.5 : i / (nodes.length - 1);
+              const ny = y1 + (y2 - y1) * frac;
+              const np = clamp((lineProg - frac * 0.8) / 0.25, 0, 1);
+              if (np <= 0) return;
+
+              c.save();
+              c.globalAlpha = easeOutCubic(np);
+              c.fillStyle = surface.accent2;
+              c.beginPath();
+              c.arc(lineX, ny, 20, 0, Math.PI * 2);
+              c.fill();
+              c.fillStyle = surface.isDark ? '#0b1120' : '#ffffff';
+              c.font = `900 18px ${F}`;
+              c.textAlign = 'center';
+              c.textBaseline = 'middle';
+              c.fillText(String(i + 1), lineX, ny + 1);
+
+              const cw = W - pad * 2 - 96;
+              const cx = isRtl ? pad : lineX + 36;
+              c.fillStyle = surface.cardBg;
+              c.strokeStyle = surface.cardBorder;
+              c.lineWidth = 2;
+              drawRoundRect(c, cx, ny - 54, cw, 118, 16);
+              c.fill();
+              c.stroke();
+
+              c.fillStyle = surface.accent;
+              c.font = `900 22px ${F}`;
+              c.textAlign = dirAlign;
+              const tx = isRtl ? cx + cw - 20 : cx + 20;
+              c.fillText(nd.year || '', tx, ny - 26);
+
+              c.fillStyle = surface.text;
+              c.font = `700 21px ${F}`;
+              const lines = wrapLines(c, nd.label || '', cw - 40);
+              lines.forEach((ln, li) => c.fillText(ln, tx, ny + 8 + li * 28));
+              c.restore();
+            });
+          }
+          c.restore();
+        }
+        else if (slide.layout === 'mindmap') {
+          const headY = isVert ? 86 : 68;
+          c.save();
+          c.fillStyle = surface.text;
+          c.font = `900 ${isVert ? 32 : 38}px ${F}`;
+          c.textAlign = 'center';
+          c.textBaseline = 'top';
+          c.fillText(slide.title || 'خريطة ذهنية للدرس', W / 2, headY);
+
+          const cx = W / 2;
+          const cy = isVert ? H * 0.52 : H * 0.54;
+          const branches = (slide.mindBranches && slide.mindBranches.length ? slide.mindBranches : [
+            'الفرع الأول المهم', 'الفرع الثاني للدرس', 'الفرع الثالث', 'الفرع الرابع'
+          ]).slice(0, 4);
+
+          const offsets = isVert
+            ? [[-W * 0.25, -240], [W * 0.25, -240], [-W * 0.25, 240], [W * 0.25, 240]]
+            : [[-W * 0.30, -145], [W * 0.30, -145], [-W * 0.30, 145], [W * 0.30, 145]];
+
+          // Draw branches progressively
+          branches.forEach((br, i) => {
+            const bp = clamp((p - (0.16 + i * 0.16)) / 0.18, 0, 1);
+            if (bp <= 0) return;
+            const [ox, oy] = offsets[i];
+            const tx = cx + ox, ty = cy + oy;
+            const mx = cx + ox * 0.5, my = cy + oy * 0.15;
+
+            c.save();
+            c.strokeStyle = i % 2 === 0 ? surface.accent : surface.accent2;
+            c.lineWidth = 5;
+            c.lineCap = 'round';
+            c.beginPath();
+            c.moveTo(cx, cy);
+            const curX = cx + (tx - cx) * easeOutCubic(bp);
+            const curY = cy + (ty - cy) * easeOutCubic(bp);
+            c.quadraticCurveTo(mx, my, curX, curY);
+            c.stroke();
+
+            if (bp > 0.05 && bp < 0.95) {
+              pointerPos = { x: curX, y: curY };
+              drawingActive = true;
+            }
+
+            if (bp > 0.45) {
+              const cardP = clamp((bp - 0.45) / 0.55, 0, 1);
+              c.globalAlpha = easeOutCubic(cardP);
+              const bw = isVert ? 270 : 300;
+              const bh = isVert ? 105 : 96;
+              c.fillStyle = surface.cardBg;
+              c.strokeStyle = i % 2 === 0 ? surface.accent : surface.accent2;
+              c.lineWidth = 3;
+              drawRoundRect(c, tx - bw / 2, ty - bh / 2, bw, bh, 18);
+              c.fill();
+              c.stroke();
+
+              c.fillStyle = surface.text;
+              c.font = `800 ${isVert ? 20 : 22}px ${F}`;
+              c.textAlign = 'center';
+              c.textBaseline = 'middle';
+              const blines = wrapLines(c, br, bw - 28);
+              blines.forEach((ln, li) => {
+                c.fillText(ln, tx, ty + (li - (blines.length - 1) / 2) * 28);
+              });
+            }
+            c.restore();
+          });
+
+          // Central Hub Node
+          const hubP = clamp(p / 0.22, 0, 1);
+          const hubR = isVert ? 86 : 96;
+          c.save();
+          c.fillStyle = surface.accent;
+          c.beginPath();
+          c.arc(cx, cy, hubR * easeOutBack(hubP), 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = surface.isDark ? '#0b1120' : '#ffffff';
+          c.font = `900 ${isVert ? 22 : 25}px ${F}`;
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          const hLines = wrapLines(c, slide.subtitle || slide.title || 'الفكرة الرئيسية', hubR * 1.65);
+          hLines.forEach((ln, li) => {
+            c.fillText(ln, cx, cy + (li - (hLines.length - 1) / 2) * 30);
+          });
+          c.restore();
+          c.restore();
+        }
+        else if (slide.layout === 'stats') {
+          const headY = isVert ? 90 : 72;
+          c.save();
+          c.fillStyle = surface.text;
+          c.font = `900 ${isVert ? 34 : 40}px ${F}`;
+          c.textAlign = 'center';
+          c.textBaseline = 'top';
+          c.fillText(slide.title || 'أرقام وحقائق مهمة', W / 2, headY);
+          if (slide.subtitle) {
+            c.fillStyle = surface.accent;
+            c.font = `700 ${isVert ? 20 : 22}px ${F}`;
+            c.fillText(slide.subtitle, W / 2, headY + 50);
+          }
+
+          const stats = (slide.stats && slide.stats.length ? slide.stats : [
+            { num: 1798, suffix: '', label: 'عام وصول الحملة الفرنسية' },
+            { num: 3, suffix: ' سنوات', label: 'مدة بقاء الحملة في مصر' },
+            { num: 100, suffix: '%', label: 'أهمية هذا الدرس للامتحان' }
+          ]).slice(0, 3);
+
+          const topY = isVert ? 215 : 210;
+          const gap = 24;
+          const cardW = isVert ? W - pad * 2 : (W - pad * 2 - gap * 2) / 3;
+          const cardH = isVert ? 210 : 340;
+
+          stats.forEach((st, i) => {
+            const sp = clamp((p - (0.12 + i * 0.18)) / 0.32, 0, 1);
+            if (sp <= 0) return;
+            const cx = isVert ? pad : pad + i * (cardW + gap);
+            const cy = isVert ? topY + i * (cardH + gap) : topY;
+            const col = i === 1 ? surface.accent2 : surface.accent;
+
+            c.save();
+            c.globalAlpha = easeOutCubic(sp);
+            c.fillStyle = surface.cardBg;
+            c.strokeStyle = col;
+            c.lineWidth = 3;
+            drawRoundRect(c, cx, cy, cardW, cardH, 22);
+            c.fill();
+            c.stroke();
+
+            const targetVal = Number(st.num) || 0;
+            const curVal = Math.round(targetVal * easeOutCubic(sp));
+            c.fillStyle = col;
+            c.font = `900 ${isVert ? 54 : 64}px ${F}`;
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText(`${curVal}${st.suffix || ''}`, cx + cardW / 2, cy + cardH * 0.36);
+
+            const barW = cardW - 56;
+            const barY = cy + cardH * 0.58;
+            c.fillStyle = surface.cardBorder;
+            drawRoundRect(c, cx + 28, barY, barW, 10, 5);
+            c.fill();
+            c.fillStyle = col;
+            drawRoundRect(c, cx + 28, barY, barW * easeOutCubic(sp), 10, 5);
+            c.fill();
+
+            c.fillStyle = surface.text;
+            c.font = `800 ${isVert ? 22 : 24}px ${F}`;
+            const lblLines = wrapLines(c, st.label || '', cardW - 40);
+            lblLines.forEach((ln, li) => {
+              c.fillText(ln, cx + cardW / 2, barY + 42 + li * 30);
+            });
+            c.restore();
+
+            if (sp > 0.05 && sp < 0.96) {
+              pointerPos = { x: cx + 28 + barW * easeOutCubic(sp), y: barY + 5 };
+              drawingActive = true;
+            }
+          });
+          c.restore();
+        }
+        else if (slide.layout === 'rule') {
+          const headY = isVert ? 92 : 70;
+          c.save();
+          c.fillStyle = surface.accent;
+          c.font = `800 ${isVert ? 22 : 24}px ${F}`;
+          c.textAlign = 'center';
+          c.textBaseline = 'top';
+          c.fillText(slide.subtitle || '⭐ القاعدة الذهبية / القانون الأهم', W / 2, headY);
+
+          // Main Spotlight Box
+          const boxY = headY + 46;
+          const boxW = W - pad * 2;
+          const boxH = isVert ? 250 : 210;
+          const boxP = easeOutBack(clamp(p / 0.35, 0, 1));
+
+          c.save();
+          c.translate(W / 2, boxY + boxH / 2);
+          c.scale(0.92 + 0.08 * boxP, 0.92 + 0.08 * boxP);
+          c.fillStyle = surface.cardBg;
+          c.strokeStyle = surface.accent;
+          c.lineWidth = 4;
+          drawRoundRect(c, -boxW / 2, -boxH / 2, boxW, boxH, 24);
+          c.fill();
+          c.stroke();
+
+          c.fillStyle = surface.text;
+          const rSize = isVert ? 34 : 42;
+          c.font = `900 ${rSize}px ${F}`;
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          const mainTxt = revealWords(slide.ruleText || slide.title || 'اكتب القانون أو القاعدة هنا', clamp((p - 0.1) / 0.35, 0, 1));
+          const rLines = wrapLines(c, mainTxt, boxW - 60);
+          rLines.forEach((ln, li) => {
+            c.fillText(ln, 0, (li - (rLines.length - 1) / 2) * (rSize * 1.35));
+          });
+          c.restore();
+
+          // 2 Example Cards Below
+          const exs = [slide.ruleEx1 || 'مثال تطبيقي أول يوضح القاعدة بسهولة', slide.ruleEx2 || 'تنبيه مهم للامتحان لتجنب الخطأ الشائع'];
+          const exY = boxY + boxH + 34;
+          const exGap = 22;
+          const exW = isVert ? boxW : (boxW - exGap) / 2;
+          const exH = isVert ? 150 : 185;
+
+          exs.forEach((exTxt, i) => {
+            const ep = clamp((p - (0.42 + i * 0.2)) / 0.25, 0, 1);
+            if (ep <= 0) return;
+            const exX = isVert ? pad : (isRtl ? pad + (1 - i) * (exW + exGap) : pad + i * (exW + exGap));
+            const curY = isVert ? exY + i * (exH + exGap) : exY;
+            c.save();
+            c.globalAlpha = easeOutCubic(ep);
+            c.fillStyle = surface.cardBg;
+            c.strokeStyle = i === 0 ? surface.accent2 : surface.cardBorder;
+            c.lineWidth = 2.5;
+            drawRoundRect(c, exX, curY, exW, exH, 18);
+            c.fill();
+            c.stroke();
+
+            c.fillStyle = i === 0 ? surface.accent2 : surface.accent;
+            c.font = `900 20px ${F}`;
+            c.textAlign = dirAlign;
+            const tx = isRtl ? exX + exW - 24 : exX + 24;
+            c.fillText(i === 0 ? '✓ مثال تطبيقي' : '⚠️ تنبيه مهم', tx, curY + 22);
+
+            c.fillStyle = surface.text;
+            c.font = `700 ${isVert ? 21 : 23}px ${F}`;
+            const lines = wrapLines(c, revealWords(exTxt, ep), exW - 48);
+            lines.forEach((ln, li) => {
+              c.fillText(ln, tx, curY + 62 + li * 30);
+            });
+            c.restore();
+
+            if (ep > 0.05 && ep < 0.96) {
+              pointerPos = { x: tx + (isRtl ? -40 : 40), y: curY + 70 };
+              drawingActive = true;
+            }
+          });
+          c.restore();
+        }
+        else if (slide.layout === 'quiz') {
+          const headY = isVert ? 92 : 72;
+          c.save();
+          c.fillStyle = surface.accent;
+          c.font = `800 ${isVert ? 22 : 24}px ${F}`;
+          c.textAlign = 'center';
+          c.textBaseline = 'top';
+          c.fillText(slide.subtitle || 'سؤال تفاعلي', W / 2, headY);
+
+          // Question Box
+          const qBoxY = headY + 42;
+          const qBoxW = W - pad * 2;
+          const qBoxH = isVert ? 150 : 120;
+          c.fillStyle = surface.cardBg;
+          c.strokeStyle = surface.accent;
+          c.lineWidth = 3;
+          drawRoundRect(c, pad, qBoxY, qBoxW, qBoxH, 20);
+          c.fill();
+          c.stroke();
+
+          c.fillStyle = surface.text;
+          const qSize = isVert ? 28 : 32;
+          c.font = `900 ${qSize}px ${F}`;
+          c.textBaseline = 'middle';
+          const qLines = wrapLines(c, slide.quizQ || slide.title || 'اكتب السؤال هنا', qBoxW - 50);
+          qLines.forEach((ln, li) => {
+            c.fillText(ln, W / 2, qBoxY + qBoxH / 2 + (li - (qLines.length - 1) / 2) * (qSize * 1.35));
+          });
+
+          // Options
+          const opts = slide.quizOpts || ['', '', ''];
+          const revealAnswer = p >= 0.72;
+          const optStartY = qBoxY + qBoxH + 34;
+          const optH = isVert ? 94 : 84;
+          const optGap = 18;
+
+          opts.slice(0, 3).forEach((opt, i) => {
+            const op = clamp((p - (0.16 + i * 0.12)) / 0.14, 0, 1);
+            if (op <= 0) return;
+            const oy = optStartY + i * (optH + optGap);
+            const isCorrect = Number(slide.quizCorrect) === i;
+            const highlight = revealAnswer && isCorrect;
+
+            c.save();
+            c.globalAlpha = easeOutCubic(op);
+            c.fillStyle = highlight ? 'rgba(16, 185, 129, 0.22)' : surface.cardBg;
+            c.strokeStyle = highlight ? '#10b981' : surface.cardBorder;
+            c.lineWidth = highlight ? 4 : 2;
+            drawRoundRect(c, pad, oy, qBoxW, optH, 16);
+            c.fill();
+            c.stroke();
+
+            const letters = isRtl ? ['أ', 'ب', 'ج'] : ['A', 'B', 'C'];
+            const badgeX = isRtl ? W - pad - 44 : pad + 44;
+            c.fillStyle = highlight ? '#10b981' : surface.accent;
+            c.beginPath();
+            c.arc(badgeX, oy + optH / 2, 22, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = '#ffffff';
+            c.font = `900 22px ${F}`;
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText(highlight ? '✓' : letters[i], badgeX, oy + optH / 2 + 1);
+
+            c.fillStyle = surface.text;
+            c.font = `800 ${isVert ? 24 : 26}px ${F}`;
+            c.textAlign = dirAlign;
+            const tx = isRtl ? W - pad - 82 : pad + 82;
+            c.fillText(opt || `اختيار ${i + 1}`, tx, oy + optH / 2 + 1);
+            c.restore();
+
+            if (highlight && p < 0.92) {
+              pointerPos = { x: badgeX, y: oy + optH / 2 };
+            }
+          });
+
+          // Countdown bar before reveal
+          if (!revealAnswer && p > 0.45) {
+            const cProg = clamp((p - 0.45) / 0.27, 0, 1);
+            const barW = qBoxW * 0.5;
+            const barY = optStartY + 3 * (optH + optGap) + 12;
+            c.fillStyle = surface.cardBorder;
+            drawRoundRect(c, (W - barW) / 2, barY, barW, 10, 5);
+            c.fill();
+            c.fillStyle = surface.accent2;
+            drawRoundRect(c, (W - barW) / 2, barY, barW * (1 - cProg), 10, 5);
+            c.fill();
+          }
+          c.restore();
+        }
+
+        // 2.5 Custom Uploaded Slide Image / Map Frame
+        if (slide.imageData) {
+          let imgEl = state.imgCache[slide.imageData];
+          if (!imgEl) {
+            imgEl = new Image();
+            imgEl.src = slide.imageData;
+            imgEl.onload = () => drawStage();
+            state.imgCache[slide.imageData] = imgEl;
+          }
+          if (imgEl.complete && imgEl.naturalWidth > 0) {
+            const imgP = easeOutCubic(clamp((p - 0.1) / 0.3, 0, 1));
+            const maxW = isVert ? W * 0.44 : W * 0.28;
+            const maxH = isVert ? H * 0.20 : H * 0.34;
+            const ratio = Math.min(maxW / imgEl.naturalWidth, maxH / imgEl.naturalHeight);
+            const dw = imgEl.naturalWidth * ratio;
+            const dh = imgEl.naturalHeight * ratio;
+            const dx = isRtl ? pad + 8 : W - pad - dw - 8;
+            const dy = isVert ? H - dh - 56 : H - dh - 56;
+            c.save();
+            c.globalAlpha = imgP;
+            c.fillStyle = '#ffffff';
+            c.shadowColor = 'rgba(0,0,0,0.28)';
+            c.shadowBlur = 16;
+            drawRoundRect(c, dx - 6, dy - 6, dw + 12, dh + 12, 14);
+            c.fill();
+            c.shadowBlur = 0;
+            c.drawImage(imgEl, dx, dy, dw, dh);
+            c.restore();
+          }
+        }
+
+        // 2.6 Freehand Marker & Highlighter Drawings (Progressive Replay!)
+        if (slide.drawings && slide.drawings.length > 0) {
+          const totalPts = slide.drawings.reduce((acc, st) => acc + Math.max(1, st.pts.length - 1), 0);
+          const drawProg = state.drawMode ? 1 : clamp((p - 0.35) / 0.55, 0, 1);
+          const targetPts = drawProg * totalPts;
+          let accPts = 0;
+          slide.drawings.forEach((st) => {
+            if (accPts >= targetPts || st.pts.length < 2) return;
+            c.save();
+            c.strokeStyle = st.color;
+            c.lineWidth = st.hl ? (isVert ? 22 : 26) : (isVert ? 6 : 7);
+            c.globalAlpha = st.hl ? 0.36 : 0.92;
+            c.lineCap = 'round';
+            c.lineJoin = 'round';
+            c.beginPath();
+            for (let i = 0; i < st.pts.length; i++) {
+              const px = st.pts[i][0] * W;
+              const py = st.pts[i][1] * H;
+              if (i === 0) c.moveTo(px, py);
+              else {
+                if (accPts >= targetPts) break;
+                c.lineTo(px, py);
+                accPts += 1;
+                if (!state.drawMode && drawProg < 0.99) {
+                  pointerPos = { x: px, y: py };
+                  drawingActive = true;
+                }
+              }
+            }
+            c.stroke();
+            c.restore();
+          });
+        }
+
+        // 3. Brand Footer Bar
+        if (state.showBrand && state.brandText.trim()) {
+          c.save();
+          c.fillStyle = surface.subtext;
+          c.globalAlpha = 0.72;
+          c.font = `700 ${isVert ? 18 : 19}px ${F}`;
+          c.textAlign = isRtl ? 'left' : 'right';
+          c.textBaseline = 'bottom';
+          const footerTxt = state.isPro ? state.brandText.trim() : `${state.brandText.trim()}  •  أستاذ موشن PRO`;
+          c.fillText(footerTxt, isRtl ? pad : W - pad, H - 18);
+          c.restore();
+        }
+
+        // 3.5 Live Animated Voice Waveform Pill (Studio Feel when slide has voiceover)
+        if (slide.audioUrl && state.isPlaying) {
+          c.save();
+          const wfW = 112, wfH = 30;
+          const wfX = isRtl ? W - pad - wfW : pad;
+          const wfY = H - 44;
+          c.fillStyle = surface.cardBg;
+          c.strokeStyle = surface.accent;
+          c.lineWidth = 1.5;
+          drawRoundRect(c, wfX, wfY, wfW, wfH, 15);
+          c.fill();
+          c.stroke();
+          const bars = 9;
+          for (let b = 0; b < bars; b++) {
+            const hBar = 6 + Math.abs(Math.sin(localTime * 11 + b * 0.9)) * 14;
+            const bx = wfX + 14 + b * 10;
+            c.fillStyle = b % 2 === 0 ? surface.accent : surface.accent2;
+            drawRoundRect(c, bx, wfY + (wfH - hBar) / 2, 5, hBar, 2.5);
+            c.fill();
+          }
+          c.restore();
+        }
+
+        // 4. Pointer Overlay
+        if (pointerPos) {
+          drawPointer(c, pointerPos.x, pointerPos.y, pointerId, surface.isDark);
+        }
+
+        return { drawingActive, quizRevealed: slide.layout === 'quiz' && p >= 0.72 };
+      }
+
+      // ---------- COMPOSITE FRAME WITH CINEMATIC TRANSITIONS ----------
+      function drawStage(sfxDest = null) {
+        const W = canvas.width;
+        const H = canvas.height;
+        const slide = getCurrentSlide();
+        const surface = getSurface();
+        const isRtl = state.lang === 'ar';
+
+        ctx.clearRect(0, 0, W, H);
+
+        if (state.transProgress < 1 && state.prevSlideSnapshot) {
+          const tp = easeOutCubic(state.transProgress);
+          // Render current slide into temp offscreen
+          const off = document.createElement('canvas');
+          off.width = W; off.height = H;
+          renderSlideFrame(off.getContext('2d'), slide, state.slideTime, W, H, surface, state.pointerId, isRtl);
+
+          ctx.save();
+          if (state.transitionId === 'zoom') {
+            // Previous zooms out slightly, new zooms in cleanly
+            ctx.globalAlpha = 1 - tp;
+            const sOld = 1 + tp * 0.12;
+            ctx.translate(W / 2, H / 2);
+            ctx.scale(sOld, sOld);
+            ctx.drawImage(state.prevSlideSnapshot, -W / 2, -H / 2);
+            ctx.restore();
+
+            ctx.save();
+            ctx.globalAlpha = tp;
+            const sNew = 0.88 + tp * 0.12;
+            ctx.translate(W / 2, H / 2);
+            ctx.scale(sNew, sNew);
+            ctx.drawImage(off, -W / 2, -H / 2);
+            ctx.restore();
+          } else if (state.transitionId === 'slide') {
+            const dir = isRtl ? 1 : -1;
+            ctx.drawImage(state.prevSlideSnapshot, dir * tp * W, 0);
+            ctx.drawImage(off, dir * (tp - 1) * W, 0);
+            ctx.restore();
+          } else {
+            ctx.globalAlpha = 1 - tp;
+            ctx.drawImage(state.prevSlideSnapshot, 0, 0);
+            ctx.globalAlpha = tp;
+            ctx.drawImage(off, 0, 0);
+            ctx.restore();
+          }
+          return;
+        }
+
+        const info = renderSlideFrame(ctx, slide, state.slideTime, W, H, surface, state.pointerId, isRtl);
+        if (state.isPlaying) {
+          if (info.drawingActive) playScratchSfx(sfxDest);
+          if (info.quizRevealed && state.quizChimedForSlide !== state.currentSlideIdx) {
+            state.quizChimedForSlide = state.currentSlideIdx;
+            playChimeSfx(sfxDest);
+          }
+        }
+      }
+
+      function captureSnapshot() {
+        const snap = document.createElement('canvas');
+        snap.width = canvas.width;
+        snap.height = canvas.height;
+        snap.getContext('2d').drawImage(canvas, 0, 0);
+        return snap;
+      }
+
+      // ---------- PLAYBACK ENGINE ----------
+      function stopSlideVoice() {
+        if (state.activeAudioEl) {
+          state.activeAudioEl.pause();
+          state.activeAudioEl.currentTime = 0;
+          state.activeAudioEl = null;
+        }
+      }
+
+      function playCurrentSlideVoice() {
+        stopSlideVoice();
+        const sl = getCurrentSlide();
+        if (sl && sl.audioUrl) {
+          const audio = new Audio(sl.audioUrl);
+          state.activeAudioEl = audio;
+          audio.play().catch(() => {});
+        }
+      }
+
+      function updatePlaybackUI() {
+        const sl = getCurrentSlide();
+        const dur = Math.max(2, Number(sl.duration) || 6);
+        slideCounterBadge.textContent = `${state.currentSlideIdx + 1} / ${state.slides.length}`;
+        timeLabel.textContent = `${state.slideTime.toFixed(1)}s`;
+        totalDurLabel.textContent = `${dur.toFixed(1)}s`;
+        progressScrubber.value = clamp((state.slideTime / dur) * 100, 0, 100);
+        playAllIcon.textContent = state.isPlaying ? '⏸' : '▶';
+        playAllLabel.textContent = state.isPlaying
+          ? (state.lang === 'ar' ? 'إيقاف مؤقت' : 'Pause')
+          : (state.lang === 'ar' ? 'تشغيل الدرس كامل' : 'Play Full Lesson');
+      }
+
+      function stopPlayback() {
+        state.isPlaying = false;
+        if (state.rafId) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        stopSlideVoice();
+        updatePlaybackUI();
+      }
+
+      function startPlayback(mode = 'all', resetTime = true) {
+        ensureAudioCtx();
+        if (state.rafId) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        state.playMode = mode;
+        state.isPlaying = true;
+        if (resetTime) {
+          state.slideTime = 0;
+          state.quizChimedForSlide = -1;
+        }
+        state.lastFrameTs = performance.now();
+        playCurrentSlideVoice();
+        updatePlaybackUI();
+
+        function loop(ts) {
+          if (!state.isPlaying) return;
+          const dt = Math.min(0.1, (ts - state.lastFrameTs) / 1000);
+          state.lastFrameTs = ts;
+          state.slideTime += dt * state.playSpeed;
+          if (state.transProgress < 1) {
+            state.transProgress = clamp(state.transProgress + dt * 2.6, 0, 1);
+          }
+
+          const sl = getCurrentSlide();
+          const dur = Math.max(2, Number(sl.duration) || 6);
+
+          if (state.slideTime >= dur) {
+            if (state.playMode === 'all' && state.currentSlideIdx < state.slides.length - 1) {
+              state.prevSlideSnapshot = captureSnapshot();
+              state.transProgress = 0;
+              state.currentSlideIdx += 1;
+              state.slideTime = 0;
+              state.quizChimedForSlide = -1;
+              playWhooshSfx();
+              playCurrentSlideVoice();
+              renderSlideStrip();
+              populateSlideEditor();
+              updateVoiceUI();
+            } else {
+              state.slideTime = dur;
+              drawStage();
+              stopPlayback();
+              return;
+            }
+          }
+
+          drawStage();
+          updatePlaybackUI();
+          state.rafId = requestAnimationFrame(loop);
+        }
+        state.rafId = requestAnimationFrame(loop);
+      }
+
+      // ---------- UI RENDERERS ----------
+      function renderPresets() {
+        presetGrid.innerHTML = '';
+        LESSON_PRESETS.forEach(pr => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn rounded-xl p-2.5 text-right flex flex-col gap-1 hover:border-amber-400';
+          btn.innerHTML = `
+            <span class="text-xs font-extrabold text-white">${state.lang === 'ar' ? pr.nameAr : pr.nameEn}</span>
+            <span class="text-[10px] font-bold text-amber-300">${pr.badgeAr}</span>
+          `;
+          btn.addEventListener('click', () => {
+            stopPlayback();
+            state.slides = JSON.parse(JSON.stringify(pr.slides));
+            state.surfaceId = pr.surface;
+            state.pointerId = pr.pointer;
+            state.currentSlideIdx = 0;
+            state.slideTime = 0;
+            renderAllControls();
+            startPlayback('all', true);
+            showToast(state.lang === 'ar' ? `تم تحميل قالب: ${pr.nameAr}` : `Loaded: ${pr.nameEn}`, '🎬');
+          });
+          presetGrid.appendChild(btn);
+        });
+      }
+
+      function renderFonts() {
+        fontGrid.innerHTML = '';
+        FONTS.forEach(fn => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.style.fontFamily = `${fn.id}, Cairo, sans-serif`;
+          btn.className = `chip-btn rounded-xl py-2 px-2 text-xs font-bold text-slate-100 ${state.fontFamily === fn.id ? 'selected' : ''}`;
+          btn.textContent = state.lang === 'ar' ? fn.nameAr : fn.nameEn;
+          btn.addEventListener('click', () => {
+            state.fontFamily = fn.id;
+            saveAuto();
+            renderFonts();
+            drawStage();
+          });
+          fontGrid.appendChild(btn);
+        });
+      }
+
+      function renderSurfaces() {
+        surfaceGrid.innerHTML = '';
+        SURFACES.forEach(sf => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `chip-btn rounded-xl p-2 flex items-center gap-2 ${state.surfaceId === sf.id ? 'selected' : ''}`;
+          btn.innerHTML = `
+            <span class="w-6 h-6 rounded-lg shrink-0 border border-white/25" style="background:${sf.bg}; box-shadow: inset 0 0 0 2px ${sf.accent};"></span>
+            <span class="text-xs font-bold text-slate-100 truncate">${state.lang === 'ar' ? sf.nameAr : sf.nameEn}</span>
+          `;
+          btn.addEventListener('click', () => {
+            state.surfaceId = sf.id;
+            renderSurfaces();
+            drawStage();
+          });
+          surfaceGrid.appendChild(btn);
+        });
+      }
+
+      function renderPointers() {
+        pointerGrid.innerHTML = '';
+        POINTERS.forEach(pt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `chip-btn rounded-xl py-2 px-1.5 flex flex-col items-center gap-1 ${state.pointerId === pt.id ? 'selected' : ''}`;
+          btn.innerHTML = `<span class="text-base">${pt.icon}</span><span class="text-[11px] font-bold text-slate-100">${state.lang === 'ar' ? pt.nameAr : pt.nameEn}</span>`;
+          btn.addEventListener('click', () => {
+            state.pointerId = pt.id;
+            renderPointers();
+            drawStage();
+          });
+          pointerGrid.appendChild(btn);
+        });
+      }
+
+      function renderTransitions() {
+        transitionGrid.innerHTML = '';
+        TRANSITIONS.forEach(tr => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `chip-btn rounded-xl py-2.5 px-1.5 text-center text-[11px] font-bold text-slate-100 ${state.transitionId === tr.id ? 'selected' : ''}`;
+          btn.textContent = state.lang === 'ar' ? tr.nameAr : tr.nameEn;
+          btn.addEventListener('click', () => {
+            state.transitionId = tr.id;
+            renderTransitions();
+          });
+          transitionGrid.appendChild(btn);
+        });
+      }
+
+      function renderSlideStrip() {
+        slideStrip.innerHTML = '';
+        state.slides.forEach((sl, idx) => {
+          const layoutObj = LAYOUTS.find(l => l.id === sl.layout) || LAYOUTS[0];
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = `slide-pill rounded-xl px-3 py-2 flex items-center gap-2 ${idx === state.currentSlideIdx ? 'selected' : ''}`;
+          pill.innerHTML = `
+            <span class="text-sm">${layoutObj.icon}</span>
+            <div class="text-right">
+              <div class="text-xs font-extrabold text-white">${state.lang === 'ar' ? `شريحة ${idx + 1}` : `Slide ${idx + 1}`} ${sl.audioUrl ? '🎙️' : ''}</div>
+              <div class="text-[10px] text-slate-400 max-w-[90px] truncate">${sl.title || layoutObj.nameAr}</div>
+            </div>
+          `;
+          pill.addEventListener('click', () => {
+            stopPlayback();
+            state.currentSlideIdx = idx;
+            state.slideTime = sl.duration;
+            renderSlideStrip();
+            populateSlideEditor();
+            updateVoiceUI();
+            updatePlaybackUI();
+            drawStage();
+          });
+          slideStrip.appendChild(pill);
+        });
+      }
+
+      function renderLayoutButtons() {
+        const sl = getCurrentSlide();
+        layoutGrid.innerHTML = '';
+        LAYOUTS.forEach(ly => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `chip-btn rounded-xl py-2 px-1.5 flex flex-col items-center gap-0.5 ${sl.layout === ly.id ? 'selected' : ''}`;
+          btn.innerHTML = `<span class="text-sm">${ly.icon}</span><span class="text-[11px] font-bold text-slate-100">${state.lang === 'ar' ? ly.nameAr : ly.nameEn}</span>`;
+          btn.addEventListener('click', () => {
+            sl.layout = ly.id;
+            // Ensure defaults exist if switching layout
+            if (ly.id === 'bullets' && (!sl.bullets || sl.bullets.length === 0)) {
+              sl.bullets = ['النقطة الأولى المهمة في الدرس', 'النقطة الثانية مع مثال واضح', 'النقطة الثالثة للامتحان'];
+            }
+            if (ly.id === 'compare' && !sl.leftTitle) {
+              sl.leftTitle = 'الجانب الأول'; sl.leftItems = 'ميزة أولى\nميزة ثانية';
+              sl.rightTitle = 'الجانب الثاني'; sl.rightItems = 'ميزة مقابلة أولى\nميزة مقابلة ثانية';
+            }
+            if (ly.id === 'timeline' && (!sl.timeline || sl.timeline.length === 0)) {
+              sl.timeline = [
+                { year: 'المرحلة 1', label: 'بداية الحدث الرئيسي' },
+                { year: 'المرحلة 2', label: 'نقطة التحول الأهم' },
+                { year: 'المرحلة 3', label: 'النتيجة النهائية' }
+              ];
+            }
+            if (ly.id === 'mindmap' && (!sl.mindBranches || sl.mindBranches.length === 0)) {
+              sl.mindBranches = ['السبب الأول الرئيسي', 'السبب الثاني المهم', 'النتيجة المباشرة', 'نقطة امتحان متوقعة'];
+            }
+            if (ly.id === 'stats' && (!sl.stats || sl.stats.length === 0)) {
+              sl.stats = [
+                { num: 1798, suffix: '', label: 'التاريخ أو الرقم الأول' },
+                { num: 3, suffix: ' مراحل', label: 'الرقم الثاني المهم' },
+                { num: 100, suffix: '%', label: 'نسبة الإتقان والتركيز' }
+              ];
+            }
+            if (ly.id === 'rule' && !sl.ruleText) {
+              sl.ruleText = 'السرعة = المسافة ÷ الزمن';
+              sl.ruleEx1 = 'سيارة قطعت 120 كم في ساعتين ← السرعة = 60 كم/ساعة';
+              sl.ruleEx2 = 'انتبه لتحويل الدقائق إلى ساعات قبل القسمة!';
+            }
+            if (ly.id === 'quiz' && !sl.quizQ) {
+              sl.quizQ = 'اكتب سؤال الاختبار السريع هنا؟';
+              sl.quizOpts = ['الاختيار الأول', 'الاختيار الثاني الصحيح', 'الاختيار الثالث'];
+              sl.quizCorrect = 1;
+            }
+            renderLayoutButtons();
+            renderSlideStrip();
+            populateDynamicFields();
+            state.slideTime = sl.duration;
+            drawStage();
+          });
+          layoutGrid.appendChild(btn);
+        });
+      }
+
+      function renderIcons() {
+        const sl = getCurrentSlide();
+        iconGrid.innerHTML = '';
+        ICONS.forEach(ic => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `chip-btn rounded-xl py-1.5 px-2 text-[11px] font-bold text-slate-100 ${sl.icon === ic.id ? 'selected' : ''}`;
+          btn.textContent = state.lang === 'ar' ? ic.labelAr : ic.labelEn;
+          btn.addEventListener('click', () => {
+            sl.icon = ic.id;
+            renderIcons();
+            drawStage();
+          });
+          iconGrid.appendChild(btn);
+        });
+      }
+
+      function populateDynamicFields() {
+        const sl = getCurrentSlide();
+        dynamicFieldsWrap.innerHTML = '';
+
+        if (sl.layout === 'bullets') {
+          const lbl = document.createElement('label');
+          lbl.className = 'block text-xs font-bold text-slate-300';
+          lbl.textContent = state.lang === 'ar' ? 'نقاط الشرح (كل سطر نقطة — حتى 4 نقاط)' : 'Bullet Points (one per line, max 4)';
+          const ta = document.createElement('textarea');
+          ta.rows = 4;
+          ta.className = 'w-full rounded-xl bg-[#0b1120] border border-[#2a3f66] p-2.5 text-sm text-white focus:outline-none focus:border-sky-400';
+          ta.value = (sl.bullets || []).join('\n');
+          ta.addEventListener('input', () => {
+            sl.bullets = ta.value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 4);
+            drawStage();
+          });
+          dynamicFieldsWrap.append(lbl, ta);
+        }
+        else if (sl.layout === 'compare') {
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+          grid.innerHTML = `
+            <div class="flex flex-col gap-1.5">
+              <input id="cmpLeftT" type="text" placeholder="عنوان العمود الأول" class="rounded-xl bg-[#0b1120] border border-[#2a3f66] px-3 py-1.5 text-xs font-bold text-amber-300" />
+              <textarea id="cmpLeftI" rows="3" placeholder="نقاط العمود الأول (كل سطر نقطة)" class="rounded-xl bg-[#0b1120] border border-[#2a3f66] p-2 text-xs text-white"></textarea>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <input id="cmpRightT" type="text" placeholder="عنوان العمود الثاني" class="rounded-xl bg-[#0b1120] border border-[#2a3f66] px-3 py-1.5 text-xs font-bold text-sky-300" />
+              <textarea id="cmpRightI" rows="3" placeholder="نقاط العمود الثاني (كل سطر نقطة)" class="rounded-xl bg-[#0b1120] border border-[#2a3f66] p-2 text-xs text-white"></textarea>
+            </div>
+          `;
+          dynamicFieldsWrap.appendChild(grid);
+          const lt = grid.querySelector('#cmpLeftT'), li = grid.querySelector('#cmpLeftI');
+          const rt = grid.querySelector('#cmpRightT'), ri = grid.querySelector('#cmpRightI');
+          lt.value = sl.leftTitle || ''; li.value = sl.leftItems || '';
+          rt.value = sl.rightTitle || ''; ri.value = sl.rightItems || '';
+          lt.addEventListener('input', () => { sl.leftTitle = lt.value; drawStage(); });
+          li.addEventListener('input', () => { sl.leftItems = li.value; drawStage(); });
+          rt.addEventListener('input', () => { sl.rightTitle = rt.value; drawStage(); });
+          ri.addEventListener('input', () => { sl.rightItems = ri.value; drawStage(); });
+        }
+        else if (sl.layout === 'timeline') {
+          if (!sl.timeline || sl.timeline.length < 3) {
+            sl.timeline = [
+              { year: 'المرحلة 1', label: 'الحدث الأول' },
+              { year: 'المرحلة 2', label: 'الحدث الثاني' },
+              { year: 'المرحلة 3', label: 'الحدث الثالث' }
+            ];
+          }
+          sl.timeline.slice(0, 3).forEach((nd, i) => {
+            const row = document.createElement('div');
+            row.className = 'grid grid-cols-3 gap-2';
+            row.innerHTML = `
+              <input type="text" value="${nd.year || ''}" placeholder="التاريخ/المرحلة" class="tl-y rounded-xl bg-[#0b1120] border border-[#2a3f66] px-2.5 py-1.5 text-xs font-bold text-amber-300" />
+              <input type="text" value="${nd.label || ''}" placeholder="وصف الحدث" class="tl-l col-span-2 rounded-xl bg-[#0b1120] border border-[#2a3f66] px-2.5 py-1.5 text-xs text-white" />
+            `;
+            row.querySelector('.tl-y').addEventListener('input', (e) => { sl.timeline[i].year = e.target.value; drawStage(); });
+            row.querySelector('.tl-l').addEventListener('input', (e) => { sl.timeline[i].label = e.target.value; drawStage(); });
+            dynamicFieldsWrap.appendChild(row);
+          });
+        }
+        else if (sl.layout === 'mindmap') {
+          if (!sl.mindBranches || sl.mindBranches.length < 4) {
+            sl.mindBranches = ['الفرع الأول', 'الفرع الثاني', 'الفرع الثالث', 'الفرع الرابع'];
+          }
+          const lbl = document.createElement('label');
+          lbl.className = 'block text-xs font-bold text-slate-300';
+          lbl.textContent = state.lang === 'ar' ? 'الفروع الأربعة للخريطة الذهنية (العنوان الفرعي يظهر في الدائرة الوسطى)' : '4 Mind Map Branches';
+          dynamicFieldsWrap.appendChild(lbl);
+          const g = document.createElement('div');
+          g.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+          sl.mindBranches.slice(0, 4).forEach((br, i) => {
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.value = br;
+            inp.placeholder = `الفرع ${i + 1}`;
+            inp.className = 'rounded-xl bg-[#0b1120] border border-[#2a3f66] px-3 py-1.5 text-xs text-white';
+            inp.addEventListener('input', () => { sl.mindBranches[i] = inp.value; saveAuto(); drawStage(); });
+            g.appendChild(inp);
+          });
+          dynamicFieldsWrap.appendChild(g);
+        }
+        else if (sl.layout === 'stats') {
+          if (!sl.stats || sl.stats.length < 3) {
+            sl.stats = [
+              { num: 100, suffix: '%', label: 'الرقم الأول' },
+              { num: 50, suffix: '', label: 'الرقم الثاني' },
+              { num: 3, suffix: ' نقاط', label: 'الرقم الثالث' }
+            ];
+          }
+          sl.stats.slice(0, 3).forEach((st, i) => {
+            const row = document.createElement('div');
+            row.className = 'grid grid-cols-4 gap-1.5';
+            row.innerHTML = `
+              <input type="number" value="${st.num}" placeholder="الرقم" class="st-n rounded-xl bg-[#0b1120] border border-[#2a3f66] px-2 py-1.5 text-xs font-bold text-amber-300" />
+              <input type="text" value="${st.suffix || ''}" placeholder="وحدة (%)" class="st-s rounded-xl bg-[#0b1120] border border-[#2a3f66] px-2 py-1.5 text-xs text-sky-300" />
+              <input type="text" value="${st.label || ''}" placeholder="الشرح المختصر" class="st-l col-span-2 rounded-xl bg-[#0b1120] border border-[#2a3f66] px-2 py-1.5 text-xs text-white" />
+            `;
+            row.querySelector('.st-n').addEventListener('input', (e) => { sl.stats[i].num = Number(e.target.value) || 0; saveAuto(); drawStage(); });
+            row.querySelector('.st-s').addEventListener('input', (e) => { sl.stats[i].suffix = e.target.value; saveAuto(); drawStage(); });
+            row.querySelector('.st-l').addEventListener('input', (e) => { sl.stats[i].label = e.target.value; saveAuto(); drawStage(); });
+            dynamicFieldsWrap.appendChild(row);
+          });
+        }
+        else if (sl.layout === 'rule') {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex flex-col gap-2';
+          wrap.innerHTML = `
+            <input id="inpRuleMain" type="text" placeholder="اكتب القانون أو القاعدة الذهبية البارزة" class="w-full rounded-xl bg-[#0b1120] border border-amber-500/50 px-3 py-2 text-sm font-bold text-amber-200" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="inpRuleEx1" type="text" placeholder="مثال تطبيقي أول" class="rounded-xl bg-[#0b1120] border border-[#2a3f66] px-3 py-1.5 text-xs text-white" />
+              <input id="inpRuleEx2" type="text" placeholder="تنبيه مهم للامتحان" class="rounded-xl bg-[#0b1120] border border-[#2a3f66] px-3 py-1.5 text-xs text-white" />
+            </div>
+          `;
+          dynamicFieldsWrap.appendChild(wrap);
+          const rm = wrap.querySelector('#inpRuleMain'), e1 = wrap.querySelector('#inpRuleEx1'), e2 = wrap.querySelector('#inpRuleEx2');
+          rm.value = sl.ruleText || sl.title || '';
+          e1.value = sl.ruleEx1 || '';
+          e2.value = sl.ruleEx2 || '';
+          rm.addEventListener('input', () => { sl.ruleText = rm.value; saveAuto(); drawStage(); });
+          e1.addEventListener('input', () => { sl.ruleEx1 = e1.value; saveAuto(); drawStage(); });
+          e2.addEventListener('input', () => { sl.ruleEx2 = e2.value; saveAuto(); drawStage(); });
+        }
+        else if (sl.layout === 'quiz') {
+          if (!sl.quizOpts || sl.quizOpts.length < 3) sl.quizOpts = ['اختيار 1', 'اختيار 2', 'اختيار 3'];
+          const qIn = document.createElement('input');
+          qIn.type = 'text';
+          qIn.value = sl.quizQ || '';
+          qIn.placeholder = 'اكتب نص السؤال التفاعلي هنا';
+          qIn.className = 'w-full rounded-xl bg-[#0b1120] border border-[#2a3f66] px-3 py-2 text-sm text-white';
+          qIn.addEventListener('input', () => { sl.quizQ = qIn.value; drawStage(); });
+          dynamicFieldsWrap.appendChild(qIn);
+
+          sl.quizOpts.slice(0, 3).forEach((opt, i) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2';
+            const radio = document.createElement('button');
+            radio.type = 'button';
+            const isC = Number(sl.quizCorrect) === i;
+            radio.className = `px-2.5 py-1.5 rounded-lg text-xs font-extrabold border ${isC ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-[#0b1120] text-slate-400 border-[#2a3f66]'}`;
+            radio.textContent = isC ? '✓ صحيحة' : 'تحديد كصحيحة';
+            radio.addEventListener('click', () => {
+              sl.quizCorrect = i;
+              populateDynamicFields();
+              drawStage();
+            });
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.value = opt;
+            inp.className = 'flex-1 rounded-xl bg-[#0b1120] border border-[#2a3f66] px-3 py-1.5 text-xs text-white';
+            inp.addEventListener('input', () => { sl.quizOpts[i] = inp.value; drawStage(); });
+            row.append(inp, radio);
+            dynamicFieldsWrap.appendChild(row);
+          });
+        }
+      }
+
+      function populateSlideEditor() {
+        const sl = getCurrentSlide();
+        editingSlideTitle.textContent = state.lang === 'ar'
+          ? `تعديل الشريحة ${state.currentSlideIdx + 1}`
+          : `Editing Slide ${state.currentSlideIdx + 1}`;
+        slideDurInput.value = sl.duration || 6;
+        slideDurText.textContent = state.lang === 'ar' ? `مدة الشريحة: ${sl.duration} ث` : `Duration: ${sl.duration}s`;
+        inpSlideTitle.value = sl.title || '';
+        inpSlideSubtitle.value = sl.subtitle || '';
+        inpSpeakerNotes.value = sl.speakerNotes || '';
+        teleprompterLiveText.textContent = (sl.speakerNotes && sl.speakerNotes.trim())
+          ? sl.speakerNotes.trim()
+          : (sl.title ? `اشرح الآن: ${sl.title}` : 'اكتب ملاحظاتك في التبويب الثاني لتظهر لك هنا أثناء التسجيل.');
+        renderLayoutButtons();
+        populateDynamicFields();
+        renderIcons();
+        if (sl.imageData) {
+          imgUploadStatus.textContent = state.lang === 'ar' ? '✓ تم إرفاق صورة/خريطة على هذه الشريحة' : '✓ Image attached';
+          clearSlideImgBtn.classList.remove('hidden');
+        } else {
+          imgUploadStatus.textContent = state.lang === 'ar' ? 'اختياري — تظهر بإطار باوربوينت أنيق داخل الشريحة' : 'Optional framed diagram/map';
+          clearSlideImgBtn.classList.add('hidden');
+        }
+      }
+
+      function updateVoiceUI() {
+        const sl = getCurrentSlide();
+        if (sl.audioUrl) {
+          voiceStatusBadge.textContent = state.lang === 'ar' ? `✓ صوت جاهز (${sl.duration} ث)` : `✓ Voice ready (${sl.duration}s)`;
+          voiceStatusBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          slideAudioPreview.src = sl.audioUrl;
+          slideAudioPreview.classList.remove('hidden');
+        } else {
+          voiceStatusBadge.textContent = state.lang === 'ar' ? 'بدون صوت' : 'No voiceover';
+          voiceStatusBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+          slideAudioPreview.classList.add('hidden');
+          slideAudioPreview.removeAttribute('src');
+        }
+      }
+
+      function renderAllControls() {
+        renderPresets();
+        renderSurfaces();
+        renderFonts();
+        renderPointers();
+        renderTransitions();
+        renderSlideStrip();
+        populateSlideEditor();
+        updateVoiceUI();
+        updatePlaybackUI();
+        drawStage();
+      }
+
+      // ---------- EVENT LISTENERS ----------
+      tabBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = idx + 1;
+          tabBtns.forEach((b, bi) => {
+            b.classList.toggle('active', bi === idx);
+            b.classList.toggle('text-slate-300', bi !== idx);
+          });
+          tabPanels.forEach((p, pi) => {
+            p.classList.toggle('hidden', pi !== idx);
+            p.classList.toggle('flex', pi === idx);
+          });
+        });
+      });
+
+      aspectToggleBtn.addEventListener('click', () => {
+        stopPlayback();
+        if (state.aspect === '16:9') {
+          state.aspect = '9:16';
+          canvas.width = 720;
+          canvas.height = 1280;
+          aspectToggleBtn.textContent = state.lang === 'ar' ? '9:16 ريلز' : '9:16 Reels';
+        } else {
+          state.aspect = '16:9';
+          canvas.width = 1280;
+          canvas.height = 720;
+          aspectToggleBtn.textContent = state.lang === 'ar' ? '16:9 يوتيوب' : '16:9 YouTube';
+        }
+        drawStage();
+      });
+
+      sfxToggleBtn.addEventListener('click', () => {
+        state.sfxEnabled = !state.sfxEnabled;
+        sfxToggleBtn.textContent = state.sfxEnabled
+          ? (state.lang === 'ar' ? '🔊 مؤثرات القلم' : '🔊 Pen SFX')
+          : (state.lang === 'ar' ? '🔇 صامت' : '🔇 Muted');
+      });
+
+      langToggleBtn.addEventListener('click', () => {
+        state.lang = state.lang === 'ar' ? 'en' : 'ar';
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+        langToggleBtn.textContent = state.lang === 'ar' ? 'EN' : 'عربي';
+        document.getElementById('appTitle').textContent = state.lang === 'ar' ? 'أستاذ موشن PRO' : 'OstazMotion PRO';
+        document.getElementById('appSubtitle').textContent = state.lang === 'ar' ? 'سبورة يدوية + باوربوينت سينمائي للدروس' : 'Whiteboard + Cinematic PowerPoint Lesson Studio';
+        tabBtns[0].textContent = state.lang === 'ar' ? '1. السبورة والقالب' : '1. Board & Style';
+        tabBtns[1].textContent = state.lang === 'ar' ? '2. الشرائح والدرس' : '2. Slides & Lesson';
+        tabBtns[2].textContent = state.lang === 'ar' ? '3. الصوت والتصدير' : '3. Voice & Export';
+        replaySlideBtn.textContent = state.lang === 'ar' ? '↻ إعادة الشريحة' : '↻ Replay Slide';
+        aspectToggleBtn.textContent = state.aspect === '16:9'
+          ? (state.lang === 'ar' ? '16:9 يوتيوب' : '16:9 YouTube')
+          : (state.lang === 'ar' ? '9:16 ريلز' : '9:16 Reels');
+        renderAllControls();
+      });
+
+      playAllBtn.addEventListener('click', () => {
+        if (state.isPlaying) {
+          stopPlayback();
+        } else {
+          if (state.currentSlideIdx === state.slides.length - 1 && state.slideTime >= (getCurrentSlide().duration - 0.1)) {
+            state.currentSlideIdx = 0;
+            renderSlideStrip();
+            populateSlideEditor();
+            updateVoiceUI();
+          }
+          startPlayback('all', state.slideTime >= (getCurrentSlide().duration - 0.1));
+        }
+      });
+
+      replaySlideBtn.addEventListener('click', () => {
+        startPlayback('single', true);
+      });
+
+      prevSlideBtn.addEventListener('click', () => {
+        if (state.currentSlideIdx > 0) {
+          stopPlayback();
+          state.currentSlideIdx -= 1;
+          state.slideTime = getCurrentSlide().duration;
+          renderSlideStrip();
+          populateSlideEditor();
+          updateVoiceUI();
+          updatePlaybackUI();
+          drawStage();
+        }
+      });
+
+      nextSlideBtn.addEventListener('click', () => {
+        if (state.currentSlideIdx < state.slides.length - 1) {
+          stopPlayback();
+          state.currentSlideIdx += 1;
+          state.slideTime = getCurrentSlide().duration;
+          renderSlideStrip();
+          populateSlideEditor();
+          updateVoiceUI();
+          updatePlaybackUI();
+          drawStage();
+        }
+      });
+
+      progressScrubber.addEventListener('input', () => {
+        stopPlayback();
+        const dur = Math.max(2, Number(getCurrentSlide().duration) || 6);
+        state.slideTime = (Number(progressScrubber.value) / 100) * dur;
+        updatePlaybackUI();
+        drawStage();
+      });
+
+      brandInput.addEventListener('input', () => {
+        state.brandText = brandInput.value;
+        drawStage();
+      });
+
+      toggleBrandBtn.addEventListener('click', () => {
+        state.showBrand = !state.showBrand;
+        toggleBrandBtn.textContent = state.showBrand ? '✓ مفعل على الشرائح' : '✕ مخفي';
+        toggleBrandBtn.className = state.showBrand
+          ? 'w-full py-2 px-3 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-xs font-extrabold'
+          : 'w-full py-2 px-3 rounded-xl bg-slate-800 border border-slate-600 text-slate-300 text-xs font-extrabold';
+        drawStage();
+      });
+
+      inpSlideTitle.addEventListener('input', () => {
+        getCurrentSlide().title = inpSlideTitle.value;
+        renderSlideStrip();
+        drawStage();
+      });
+
+      inpSlideSubtitle.addEventListener('input', () => {
+        getCurrentSlide().subtitle = inpSlideSubtitle.value;
+        drawStage();
+      });
+
+      slideDurInput.addEventListener('input', () => {
+        const val = Number(slideDurInput.value);
+        getCurrentSlide().duration = val;
+        slideDurText.textContent = state.lang === 'ar' ? `مدة الشريحة: ${val} ث` : `Duration: ${val}s`;
+        state.slideTime = val;
+        updatePlaybackUI();
+        drawStage();
+      });
+
+      addSlideBtn.addEventListener('click', () => {
+        stopPlayback();
+        const newSlide = {
+          id: 's_' + Date.now(),
+          layout: 'bullets',
+          duration: 6,
+          icon: 'bulb',
+          title: state.lang === 'ar' ? `فكرة الدرس ${state.slides.length + 1}` : `Lesson Point ${state.slides.length + 1}`,
+          subtitle: state.lang === 'ar' ? 'شرح مبسط ومركز' : 'Clear Breakdown',
+          bullets: [
+            state.lang === 'ar' ? 'النقطة الأولى المهمة' : 'First key takeaway',
+            state.lang === 'ar' ? 'النقطة الثانية مع مثال' : 'Second point with example',
+            state.lang === 'ar' ? 'ملخص سريع للحفظ' : 'Quick summary tip'
+          ],
+          leftTitle: '', leftItems: '', rightTitle: '', rightItems: '',
+          timeline: [], quizQ: '', quizOpts: ['', '', ''], quizCorrect: 0,
+          audioUrl: null, audioBlob: null
+        };
+        state.slides.push(newSlide);
+        state.currentSlideIdx = state.slides.length - 1;
+        state.slideTime = newSlide.duration;
+        renderAllControls();
+        showToast(state.lang === 'ar' ? 'تمت إضافة شريحة جديدة' : 'Added new slide', '➕');
+      });
+
+      dupSlideBtn.addEventListener('click', () => {
+        stopPlayback();
+        const copy = JSON.parse(JSON.stringify(getCurrentSlide()));
+        copy.id = 's_' + Date.now();
+        copy.audioUrl = null;
+        copy.audioBlob = null;
+        state.slides.splice(state.currentSlideIdx + 1, 0, copy);
+        state.currentSlideIdx += 1;
+        renderAllControls();
+        showToast(state.lang === 'ar' ? 'تم نسخ الشريحة' : 'Slide duplicated', '📋');
+      });
+
+      delSlideBtn.addEventListener('click', () => {
+        if (state.slides.length <= 1) {
+          showToast(state.lang === 'ar' ? 'لا يمكن حذف الشريحة الوحيدة' : 'Keep at least 1 slide', '⚠️');
+          return;
+        }
+        stopPlayback();
+        state.slides.splice(state.currentSlideIdx, 1);
+        state.currentSlideIdx = Math.max(0, state.currentSlideIdx - 1);
+        state.slideTime = getCurrentSlide().duration;
+        renderAllControls();
+        showToast(state.lang === 'ar' ? 'تم حذف الشريحة' : 'Slide deleted', '🗑️');
+      });
+
+      // Smart Auto-Split Lesson Text into Multi-Slide Deck
+      autoSplitBtn.addEventListener('click', () => {
+        const raw = autoSplitInput.value.trim();
+        if (!raw) {
+          showToast(state.lang === 'ar' ? 'اكتب أو الصق نص الدرس أولاً' : 'Paste lesson text first', '✍️');
+          return;
+        }
+        stopPlayback();
+        const blocks = raw.split(/\n\s*\n/).map(b => b.split('\n').map(l => l.trim()).filter(Boolean)).filter(b => b.length > 0);
+        const generated = [];
+        const iconsCycle = ['crown', 'bulb', 'book', 'globe', 'target', 'star'];
+
+        if (blocks.length === 1 && blocks[0].length > 1) {
+          const lines = blocks[0];
+          generated.push({
+            id: 'auto_0', layout: 'cover', duration: 5, icon: 'crown',
+            title: lines[0], subtitle: state.lang === 'ar' ? 'شرح تفاعلي مبسط' : 'Interactive Lesson',
+            bullets: [], leftTitle: '', leftItems: '', rightTitle: '', rightItems: '',
+            timeline: [], quizQ: '', quizOpts: ['', '', ''], quizCorrect: 0, audioUrl: null, audioBlob: null
+          });
+          const rest = lines.slice(1);
+          for (let i = 0; i < rest.length; i += 3) {
+            generated.push({
+              id: 'auto_' + (i + 1), layout: 'bullets', duration: 6, icon: iconsCycle[(i + 1) % iconsCycle.length],
+              title: `${lines[0]} (${Math.floor(i / 3) + 1})`,
+              subtitle: state.lang === 'ar' ? 'أهم النقاط' : 'Key Points',
+              bullets: rest.slice(i, i + 3),
+              leftTitle: '', leftItems: '', rightTitle: '', rightItems: '',
+              timeline: [], quizQ: '', quizOpts: ['', '', ''], quizCorrect: 0, audioUrl: null, audioBlob: null
+            });
+          }
+        } else {
+          blocks.forEach((lines, bi) => {
+            generated.push({
+              id: 'auto_' + bi,
+              layout: bi === 0 && lines.length <= 2 ? 'cover' : 'bullets',
+              duration: 6,
+              icon: iconsCycle[bi % iconsCycle.length],
+              title: lines[0],
+              subtitle: bi === 0 && lines[1] ? lines[1] : (state.lang === 'ar' ? `الجزء ${bi + 1}` : `Part ${bi + 1}`),
+              bullets: lines.slice(1, 5),
+              leftTitle: '', leftItems: '', rightTitle: '', rightItems: '',
+              timeline: [], quizQ: '', quizOpts: ['', '', ''], quizCorrect: 0, audioUrl: null, audioBlob: null
+            });
+          });
+        }
+
+        if (generated.length > 0) {
+          state.slides = generated;
+          state.currentSlideIdx = 0;
+          state.slideTime = 0;
+          renderAllControls();
+          startPlayback('all', true);
+          showToast(state.lang === 'ar' ? `تم توليد ${generated.length} شرائح جاهزة!` : `Generated ${generated.length} slides!`, '⚡');
+        }
+      });
+
+      // ---------- VOICEOVER RECORDING & UPLOAD ----------
+      recordVoiceBtn.addEventListener('click', async () => {
+        const sl = getCurrentSlide();
+        if (state.isRecording && state.mediaRecorder) {
+          state.mediaRecorder.stop();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast(state.lang === 'ar' ? 'التسجيل غير مدعوم في هذا المتصفح — يمكنك رفع ملف صوتي' : 'Mic unavailable — upload audio file instead', '🎙️');
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.recChunks = [];
+          state.mediaRecorder = new MediaRecorder(stream);
+          state.recStartTs = performance.now();
+          state.isRecording = true;
+          recDot.textContent = '⏹️';
+          recLabel.textContent = state.lang === 'ar' ? 'إيقاف التسجيل' : 'Stop Recording';
+
+          state.mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) state.recChunks.push(e.data); };
+          state.mediaRecorder.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
+            state.isRecording = false;
+            recDot.textContent = '🎙️';
+            recLabel.textContent = state.lang === 'ar' ? 'تسجيل صوت الشريحة' : 'Record Slide Voice';
+            const blob = new Blob(state.recChunks, { type: 'audio/webm' });
+            const url = URL.createObjectURL(blob);
+            const durSec = Math.max(3, Math.ceil((performance.now() - state.recStartTs) / 1000));
+            sl.audioBlob = blob;
+            sl.audioUrl = url;
+            sl.duration = Math.min(18, durSec);
+            populateSlideEditor();
+            renderSlideStrip();
+            updateVoiceUI();
+            updatePlaybackUI();
+            showToast(state.lang === 'ar' ? `تم حفظ صوت الشريحة وضبط مدتها (${sl.duration} ث)` : `Saved voice (${sl.duration}s)`, '🎙️');
+          };
+          state.mediaRecorder.start();
+        } catch (err) {
+          showToast(state.lang === 'ar' ? 'لم يتم منح إذن الميكروفون — يمكنك رفع ملف صوتي' : 'Mic permission denied', '⚠️');
+        }
+      });
+
+      uploadVoiceInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const sl = getCurrentSlide();
+        const url = URL.createObjectURL(file);
+        const tempAudio = new Audio(url);
+        tempAudio.onloadedmetadata = () => {
+          sl.audioBlob = file;
+          sl.audioUrl = url;
+          if (isFinite(tempAudio.duration) && tempAudio.duration > 1) {
+            sl.duration = clamp(Math.ceil(tempAudio.duration), 3, 18);
+          }
+          populateSlideEditor();
+          renderSlideStrip();
+          updateVoiceUI();
+          updatePlaybackUI();
+          showToast(state.lang === 'ar' ? 'تم ربط الملف الصوتي بالشريحة بنجاح' : 'Audio linked to slide', '🔊');
+        };
+        uploadVoiceInput.value = '';
+      });
+
+      clearVoiceBtn.addEventListener('click', () => {
+        const sl = getCurrentSlide();
+        sl.audioUrl = null;
+        sl.audioBlob = null;
+        stopSlideVoice();
+        renderSlideStrip();
+        updateVoiceUI();
+        showToast(state.lang === 'ar' ? 'تم مسح صوت الشريحة' : 'Slide voice cleared', '🗑️');
+      });
+
+      // ---------- REAL EXPORTS: PNG, PPTX, AND WEBM HD VIDEO ----------
+      exportPngBtn.addEventListener('click', () => {
+        stopPlayback();
+        state.slideTime = getCurrentSlide().duration;
+        drawStage();
+        const a = document.createElement('a');
+        a.download = `ostaz-motion-slide-${state.currentSlideIdx + 1}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast(state.lang === 'ar' ? 'تم تحميل صورة الشريحة بجودة عالية PNG' : 'PNG downloaded', '🖼️');
+      });
+
+      exportPptxBtn.addEventListener('click', async () => {
+        if (typeof PptxGenJS === 'undefined') {
+          showToast(state.lang === 'ar' ? 'مكتبة الباوربوينت قيد التحميل، حاول بعد لحظة' : 'PPTX library loading...', '⏳');
+          return;
+        }
+        try {
+          const pptx = new PptxGenJS();
+          pptx.layout = state.aspect === '16:9' ? 'LAYOUT_WIDE' : 'LAYOUT_4x3';
+          pptx.rtlMode = state.lang === 'ar';
+          const sf = getSurface();
+
+          state.slides.forEach((sl) => {
+            const slide = pptx.addSlide();
+            slide.background = { color: sf.pptxBg };
+
+            // Top Accent Bar
+            slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: '100%', h: 0.12, fill: { color: sf.pptxAccent } });
+
+            if (sl.layout === 'cover') {
+              slide.addText(sl.title || '', {
+                x: 0.8, y: 2.1, w: '88%', h: 1.4,
+                fontSize: 38, bold: true, color: sf.pptxText, align: 'center', fontFace: 'Cairo'
+              });
+              slide.addText(sl.subtitle || '', {
+                x: 1.0, y: 3.7, w: '84%', h: 0.9,
+                fontSize: 20, color: sf.pptxAccent, align: 'center', fontFace: 'Cairo'
+              });
+            } else if (sl.layout === 'bullets') {
+              slide.addText(sl.title || '', {
+                x: 0.6, y: 0.5, w: '90%', h: 0.8,
+                fontSize: 30, bold: true, color: sf.pptxText, align: state.lang === 'ar' ? 'right' : 'left', fontFace: 'Cairo'
+              });
+              const rows = (sl.bullets || []).map((b, i) => ({
+                text: `${i + 1}. ${b}`,
+                options: { breakLine: true, fontSize: 20, color: sf.pptxText, paraSpaceAfter: 14, align: state.lang === 'ar' ? 'right' : 'left', fontFace: 'Cairo' }
+              }));
+              slide.addText(rows, { x: 0.7, y: 1.6, w: '88%', h: 4.5 });
+            } else if (sl.layout === 'compare') {
+              slide.addText(sl.title || '', {
+                x: 0.6, y: 0.4, w: '90%', h: 0.8,
+                fontSize: 28, bold: true, color: sf.pptxText, align: 'center', fontFace: 'Cairo'
+              });
+              slide.addTable([
+                [
+                  { text: sl.leftTitle || 'الجانب الأول', options: { bold: true, fill: sf.pptxAccent, color: 'FFFFFF', fontSize: 18, align: 'center' } },
+                  { text: sl.rightTitle || 'الجانب الثاني', options: { bold: true, fill: '38BDF8', color: '0F172A', fontSize: 18, align: 'center' } }
+                ],
+                [
+                  { text: sl.leftItems || '', options: { color: sf.pptxText, fontSize: 16, valign: 'top', align: state.lang === 'ar' ? 'right' : 'left' } },
+                  { text: sl.rightItems || '', options: { color: sf.pptxText, fontSize: 16, valign: 'top', align: state.lang === 'ar' ? 'right' : 'left' } }
+                ]
+              ], { x: 0.6, y: 1.5, w: 12.1, colW: [6.05, 6.05], border: { pt: 1, color: sf.pptxAccent } });
+            } else if (sl.layout === 'timeline') {
+              slide.addText(sl.title || '', {
+                x: 0.6, y: 0.4, w: '90%', h: 0.8,
+                fontSize: 28, bold: true, color: sf.pptxText, align: 'center', fontFace: 'Cairo'
+              });
+              const nodes = (sl.timeline || []).slice(0, 3);
+              nodes.forEach((nd, i) => {
+                const bx = 0.7 + i * 4.1;
+                slide.addText(nd.year || '', {
+                  x: bx, y: 2.0, w: 3.7, h: 0.6,
+                  fill: { color: sf.pptxAccent }, color: 'FFFFFF', bold: true, fontSize: 18, align: 'center'
+                });
+                slide.addText(nd.label || '', {
+                  x: bx, y: 2.8, w: 3.7, h: 2.2,
+                  color: sf.pptxText, fontSize: 17, align: 'center', valign: 'top'
+                });
+              });
+            } else if (sl.layout === 'mindmap') {
+              slide.addText(sl.title || '', {
+                x: 0.6, y: 0.35, w: '90%', h: 0.7,
+                fontSize: 28, bold: true, color: sf.pptxText, align: 'center', fontFace: 'Cairo'
+              });
+              slide.addShape(pptx.ShapeType.ellipse, { x: 5.1, y: 2.7, w: 3.1, h: 1.8, fill: { color: sf.pptxAccent } });
+              slide.addText(sl.subtitle || sl.title || '', {
+                x: 5.2, y: 2.9, w: 2.9, h: 1.4, fontSize: 16, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle'
+              });
+              const coords = [[0.7, 1.4], [9.1, 1.4], [0.7, 4.7], [9.1, 4.7]];
+              (sl.mindBranches || []).slice(0, 4).forEach((br, i) => {
+                const [bx, by] = coords[i];
+                slide.addText(br, {
+                  x: bx, y: by, w: 3.5, h: 1.2,
+                  fill: { color: '1E293B' }, color: 'FFFFFF', fontSize: 15, align: 'center', valign: 'middle',
+                  line: { color: sf.pptxAccent, pt: 1.5 }
+                });
+              });
+            } else if (sl.layout === 'stats') {
+              slide.addText(sl.title || '', {
+                x: 0.6, y: 0.4, w: '90%', h: 0.8,
+                fontSize: 28, bold: true, color: sf.pptxText, align: 'center', fontFace: 'Cairo'
+              });
+              (sl.stats || []).slice(0, 3).forEach((st, i) => {
+                const bx = 0.7 + i * 4.1;
+                slide.addText(`${st.num}${st.suffix || ''}`, {
+                  x: bx, y: 2.0, w: 3.7, h: 1.2,
+                  color: sf.pptxAccent, bold: true, fontSize: 38, align: 'center'
+                });
+                slide.addText(st.label || '', {
+                  x: bx, y: 3.3, w: 3.7, h: 1.5,
+                  color: sf.pptxText, fontSize: 17, align: 'center', valign: 'top'
+                });
+              });
+            } else if (sl.layout === 'rule') {
+              slide.addText(sl.subtitle || 'القاعدة الذهبية', {
+                x: 0.6, y: 0.5, w: '90%', h: 0.6, fontSize: 22, bold: true, color: sf.pptxAccent, align: 'center', fontFace: state.fontFamily
+              });
+              slide.addText(sl.ruleText || sl.title || '', {
+                x: 0.8, y: 1.4, w: '88%', h: 1.8, fill: { color: '1E293B' }, color: 'FFFFFF', bold: true, fontSize: 32, align: 'center', valign: 'middle'
+              });
+              slide.addText(`✓ ${sl.ruleEx1 || ''}`, {
+                x: 0.8, y: 3.6, w: 5.7, h: 1.8, color: sf.pptxText, fontSize: 18, align: state.lang === 'ar' ? 'right' : 'left'
+              });
+              slide.addText(`⚠ ${sl.ruleEx2 || ''}`, {
+                x: 6.8, y: 3.6, w: 5.7, h: 1.8, color: sf.pptxText, fontSize: 18, align: state.lang === 'ar' ? 'right' : 'left'
+              });
+            } else if (sl.layout === 'quiz') {
+              slide.addText(sl.quizQ || sl.title || '', {
+                x: 0.7, y: 0.9, w: '88%', h: 1.2,
+                fontSize: 26, bold: true, color: sf.pptxText, align: 'center', fontFace: 'Cairo'
+              });
+              (sl.quizOpts || []).slice(0, 3).forEach((o, i) => {
+                const isC = Number(sl.quizCorrect) === i;
+                slide.addText(`${isC ? '✓ ' : ''}${o}`, {
+                  x: 1.5, y: 2.5 + i * 1.0, w: 10.3, h: 0.75,
+                  fill: { color: isC ? '10B981' : '334155' }, color: 'FFFFFF', bold: isC, fontSize: 20, align: 'center'
+                });
+              });
+            }
+
+            if (state.showBrand && state.brandText.trim()) {
+              slide.addText(state.brandText.trim(), {
+                x: 0.5, y: 6.8, w: '90%', h: 0.4, fontSize: 12, color: sf.pptxAccent, align: 'left'
+              });
+            }
+          });
+
+          await pptx.writeFile({ fileName: 'OstazMotion-Lesson.pptx' });
+          showToast(state.lang === 'ar' ? 'تم تصدير ملف الباوربوينت .pptx بنجاح!' : 'PowerPoint .pptx exported!', '📊');
+        } catch (err) {
+          showToast(state.lang === 'ar' ? 'تعذر تصدير الباوربوينت — حاول مرة أخرى' : 'PPTX export failed', '⚠️');
+        }
+      });
+
+      exportVideoBtn.addEventListener('click', async () => {
+        if (state.isExporting) return;
+        if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+          showToast(state.lang === 'ar' ? 'تصدير الفيديو غير مدعوم على هذا المتصفح' : 'Video export unsupported in this browser', '⚠️');
+          return;
+        }
+        stopPlayback();
+        state.isExporting = true;
+        exportProgressWrap.classList.remove('hidden');
+        exportProgressWrap.classList.add('flex');
+        exportStatusText.textContent = state.lang === 'ar' ? 'جاري تسجيل شرائح الدرس بجودة HD...' : 'Recording HD lesson video...';
+
+        const ac = ensureAudioCtx();
+        const audioDest = ac ? ac.createMediaStreamDestination() : null;
+        const canvasStream = canvas.captureStream(30);
+        const tracks = [...canvasStream.getVideoTracks()];
+        if (audioDest) tracks.push(...audioDest.stream.getAudioTracks());
+        const combined = new MediaStream(tracks);
+
+        let mime = 'video/webm;codecs=vp9,opus';
+        if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=vp8,opus';
+        if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
+
+        const chunks = [];
+        const recorder = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 4500000 });
+        recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+
+        const totalDuration = state.slides.reduce((acc, s) => acc + Math.max(2, Number(s.duration) || 6), 0);
+        let elapsedTotal = 0;
+
+        recorder.onstop = () => {
+          state.isExporting = false;
+          exportProgressWrap.classList.add('hidden');
+          exportProgressWrap.classList.remove('flex');
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `OstazMotion-Lesson-${Date.now()}.webm`;
+          a.click();
+          showToast(state.lang === 'ar' ? 'تم تصدير فيديو الشرح الكامل بنجاح!' : 'Lesson video exported!', '🎬');
+        };
+
+        recorder.start();
+        state.currentSlideIdx = 0;
+        state.slideTime = 0;
+        state.transProgress = 1;
+        state.quizChimedForSlide = -1;
+        state.isPlaying = true;
+        renderSlideStrip();
+
+        // Play slide voice routed to audioDest if present
+        let activeVoiceNode = null;
+        function triggerExportVoice() {
+          if (activeVoiceNode) { try { activeVoiceNode.pause(); } catch (_) {} activeVoiceNode = null; }
+          const sl = getCurrentSlide();
+          if (sl.audioUrl && ac && audioDest) {
+            const el = new Audio(sl.audioUrl);
+            try {
+              const src = ac.createMediaElementSource(el);
+              src.connect(audioDest);
+              src.connect(ac.destination);
+              el.play().catch(() => {});
+              activeVoiceNode = el;
+            } catch (_) {}
+          }
+        }
+        triggerExportVoice();
+
+        let lastTs = performance.now();
+        function stepExport(ts) {
+          if (!state.isExporting) return;
+          const dt = Math.min(0.08, (ts - lastTs) / 1000);
+          lastTs = ts;
+          state.slideTime += dt;
+          elapsedTotal += dt;
+          if (state.transProgress < 1) state.transProgress = clamp(state.transProgress + dt * 2.6, 0, 1);
+
+          const sl = getCurrentSlide();
+          const dur = Math.max(2, Number(sl.duration) || 6);
+          const pct = Math.min(100, Math.round((elapsedTotal / totalDuration) * 100));
+          exportPctText.textContent = `${pct}%`;
+          exportBarFill.style.width = `${pct}%`;
+
+          if (state.slideTime >= dur) {
+            if (state.currentSlideIdx < state.slides.length - 1) {
+              state.prevSlideSnapshot = captureSnapshot();
+              state.transProgress = 0;
+              state.currentSlideIdx += 1;
+              state.slideTime = 0;
+              state.quizChimedForSlide = -1;
+              playWhooshSfx(audioDest);
+              triggerExportVoice();
+              renderSlideStrip();
+            } else {
+              drawStage(audioDest);
+              state.isPlaying = false;
+              if (activeVoiceNode) { try { activeVoiceNode.pause(); } catch (_) {} }
+              recorder.stop();
+              updatePlaybackUI();
+              return;
+            }
+          }
+          drawStage(audioDest);
+          updatePlaybackUI();
+          requestAnimationFrame(stepExport);
+        }
+        requestAnimationFrame(stepExport);
+      });
+
+      // ---------- AUTO-SAVE (LOCALSTORAGE SAFE) ----------
+      function saveAuto() {
+        try {
+          const lightSlides = state.slides.map(sl => ({ ...sl, audioUrl: null, audioBlob: null }));
+          localStorage.setItem('ostaz_motion_v2', JSON.stringify({
+            surfaceId: state.surfaceId,
+            pointerId: state.pointerId,
+            transitionId: state.transitionId,
+            brandText: state.brandText,
+            isPro: state.isPro,
+            slides: lightSlides
+          }));
+        } catch (_) {}
+      }
+
+      function loadAuto() {
+        try {
+          const raw = localStorage.getItem('ostaz_motion_v2');
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.slides) && parsed.slides.length > 0) {
+            state.slides = parsed.slides;
+            if (parsed.surfaceId) state.surfaceId = parsed.surfaceId;
+            if (parsed.pointerId) state.pointerId = parsed.pointerId;
+            if (parsed.transitionId) state.transitionId = parsed.transitionId;
+            if (typeof parsed.brandText === 'string') {
+              state.brandText = parsed.brandText;
+              brandInput.value = parsed.brandText;
+            }
+            if (parsed.isPro) {
+              state.isPro = true;
+              proModalBtn.textContent = '👑 PRO مفعل';
+            }
+          }
+        } catch (_) {}
+      }
+
+      // ---------- FREEHAND CANVAS DRAWING ----------
+      drawModeBtn.addEventListener('click', () => {
+        state.drawMode = !state.drawMode;
+        if (state.drawMode) {
+          stopPlayback();
+          state.slideTime = getCurrentSlide().duration;
+          drawStage();
+          canvas.style.cursor = 'crosshair';
+          canvas.style.touchAction = 'none';
+          drawModeBtn.className = 'px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-[11px] border border-amber-400';
+          drawModeBtn.textContent = '✓ وضع الرسم مفعل (ارسم الآن)';
+          showToast(state.lang === 'ar' ? 'ارسم بإصبعك أو الماوس مباشرة على السبورة!' : 'Draw directly on the board!', '✏️');
+        } else {
+          canvas.style.cursor = 'default';
+          canvas.style.touchAction = 'auto';
+          drawModeBtn.className = 'px-2.5 py-1 rounded-lg bg-[#1a2946] hover:bg-[#23365a] text-slate-200 font-bold text-[11px] border border-[#2a3f66]';
+          drawModeBtn.textContent = '✏️ رسم حر على السبورة';
+        }
+      });
+
+      document.querySelectorAll('.ink-dot').forEach(dot => {
+        dot.addEventListener('click', () => {
+          state.inkColor = dot.getAttribute('data-ink') || '#ef4444';
+          state.inkHighlighter = dot.getAttribute('data-hl') === '1';
+          document.querySelectorAll('.ink-dot').forEach(d => {
+            d.classList.remove('border-white');
+            d.classList.add('border-transparent', 'opacity-80');
+          });
+          dot.classList.add('border-white');
+          dot.classList.remove('border-transparent', 'opacity-80');
+        });
+      });
+
+      function getCanvasNormPos(evt) {
+        const rect = canvas.getBoundingClientRect();
+        return [
+          clamp((evt.clientX - rect.left) / rect.width, 0, 1),
+          clamp((evt.clientY - rect.top) / rect.height, 0, 1)
+        ];
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!state.drawMode) return;
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        state.isDrawingNow = true;
+        const sl = getCurrentSlide();
+        if (!sl.drawings) sl.drawings = [];
+        sl.drawings.push({
+          color: state.inkColor,
+          hl: state.inkHighlighter,
+          pts: [getCanvasNormPos(e)]
+        });
+        drawStage();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state.drawMode || !state.isDrawingNow) return;
+        e.preventDefault();
+        const sl = getCurrentSlide();
+        const cur = sl.drawings && sl.drawings[sl.drawings.length - 1];
+        if (cur) {
+          cur.pts.push(getCanvasNormPos(e));
+          playScratchSfx();
+          drawStage();
+        }
+      });
+
+      canvas.addEventListener('pointerup', () => {
+        if (!state.isDrawingNow) return;
+        state.isDrawingNow = false;
+        saveAuto();
+      });
+
+      undoDrawBtn.addEventListener('click', () => {
+        const sl = getCurrentSlide();
+        if (sl.drawings && sl.drawings.length > 0) {
+          sl.drawings.pop();
+          saveAuto();
+          drawStage();
+          showToast(state.lang === 'ar' ? 'تم التراجع عن آخر خط' : 'Undid last stroke', '↩️');
+        }
+      });
+
+      clearDrawBtn.addEventListener('click', () => {
+        const sl = getCurrentSlide();
+        sl.drawings = [];
+        saveAuto();
+        drawStage();
+        showToast(state.lang === 'ar' ? 'تم مسح الرسوم الحرة على الشريحة' : 'Cleared slide drawings', '🧹');
+      });
+
+      // ---------- CUSTOM SLIDE IMAGE / MAP UPLOAD ----------
+      slideImageInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          getCurrentSlide().imageData = reader.result;
+          saveAuto();
+          populateSlideEditor();
+          drawStage();
+          showToast(state.lang === 'ar' ? 'تمت إضافة الصورة/الخريطة للشريحة!' : 'Image added to slide!', '🗺️');
+        };
+        reader.readAsDataURL(file);
+        slideImageInput.value = '';
+      });
+
+      clearSlideImgBtn.addEventListener('click', () => {
+        getCurrentSlide().imageData = null;
+        saveAuto();
+        populateSlideEditor();
+        drawStage();
+        showToast(state.lang === 'ar' ? 'تمت إزالة الصورة' : 'Image removed', '🗑️');
+      });
+
+      // ---------- PROJECT JSON SAVE / LOAD ----------
+      saveProjectBtn.addEventListener('click', () => {
+        const payload = {
+          app: 'OstazMotion PRO',
+          surfaceId: state.surfaceId,
+          pointerId: state.pointerId,
+          transitionId: state.transitionId,
+          brandText: state.brandText,
+          slides: state.slides.map(sl => ({ ...sl, audioUrl: null, audioBlob: null }))
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `ostaz-lesson-${Date.now()}.json`;
+        a.click();
+        saveAuto();
+        showToast(state.lang === 'ar' ? 'تم حفظ ملف الدرس بنجاح!' : 'Lesson project saved!', '💾');
+      });
+
+      loadProjectInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (data && Array.isArray(data.slides) && data.slides.length > 0) {
+              stopPlayback();
+              state.slides = data.slides;
+              if (data.surfaceId) state.surfaceId = data.surfaceId;
+              if (data.pointerId) state.pointerId = data.pointerId;
+              if (data.transitionId) state.transitionId = data.transitionId;
+              if (typeof data.brandText === 'string') { state.brandText = data.brandText; brandInput.value = data.brandText; }
+              state.currentSlideIdx = 0;
+              state.slideTime = state.slides[0].duration || 6;
+              saveAuto();
+              renderAllControls();
+              showToast(state.lang === 'ar' ? 'تم فتح ملف الدرس بنجاح!' : 'Lesson loaded!', '📂');
+            }
+          } catch (_) {
+            showToast(state.lang === 'ar' ? 'ملف غير صالح' : 'Invalid project file', '⚠️');
+          }
+        };
+        reader.readAsText(file);
+        loadProjectInput.value = '';
+      });
+
+      // ---------- PRO ACTIVATION MODAL ----------
+      proModalBtn.addEventListener('click', () => {
+        proModal.classList.remove('hidden');
+        proModal.classList.add('flex');
+      });
+      closeProModalBtn.addEventListener('click', () => {
+        proModal.classList.add('hidden');
+        proModal.classList.remove('flex');
+      });
+      proModal.addEventListener('click', (e) => {
+        if (e.target === proModal) {
+          proModal.classList.add('hidden');
+          proModal.classList.remove('flex');
+        }
+      });
+      activateProBtn.addEventListener('click', () => {
+        const code = (proCodeInput.value || '').trim().toUpperCase();
+        if (code === 'OSTAZ-PRO' || code === 'OSTAZ-2026' || code === 'WAMDA-PRO') {
+          state.isPro = true;
+          proModalBtn.textContent = '👑 PRO مفعل';
+          proModal.classList.add('hidden');
+          proModal.classList.remove('flex');
+          saveAuto();
+          drawStage();
+          showToast(state.lang === 'ar' ? 'تم تفعيل باقة PRO وإزالة العلامة المائية!' : 'PRO activated!', '👑');
+        } else {
+          showToast(state.lang === 'ar' ? 'الكود غير صحيح — جرب OSTAZ-PRO' : 'Invalid code — try OSTAZ-PRO', '⚠️');
+        }
+      });
+
+      // ---------- V3 CONTROLS: SPEED, FULLSCREEN, WORD-WRITE, REORDER, TELEPROMPTER ----------
+      speedBtn.addEventListener('click', () => {
+        const speeds = [0.75, 1, 1.5];
+        const nextIdx = (speeds.indexOf(state.playSpeed) + 1) % speeds.length;
+        state.playSpeed = speeds[nextIdx];
+        speedBtn.textContent = `${state.playSpeed}x`;
+        showToast(state.lang === 'ar' ? `سرعة العرض: ${state.playSpeed}x` : `Speed: ${state.playSpeed}x`, '⚡');
+      });
+
+      fullscreenBtn.addEventListener('click', () => {
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        } else if (canvas.requestFullscreen) {
+          canvas.requestFullscreen().catch(() => {
+            showToast(state.lang === 'ar' ? 'اضغط مطولاً أو كبّر الشاشة للعرض الكامل' : 'Fullscreen unavailable in embedded view', '⛶');
+          });
+        }
+      });
+
+      toggleWordWriteBtn.addEventListener('click', () => {
+        state.wordWriteMode = !state.wordWriteMode;
+        toggleWordWriteBtn.textContent = state.wordWriteMode ? '✍️ كتابة كلمة بكلمة' : '✨ ظهور باوربوينت فوري';
+        toggleWordWriteBtn.className = state.wordWriteMode
+          ? 'w-full py-2 px-3 rounded-xl bg-amber-500/20 border border-amber-500/50 text-amber-300 text-xs font-extrabold'
+          : 'w-full py-2 px-3 rounded-xl bg-sky-500/20 border border-sky-500/50 text-sky-300 text-xs font-extrabold';
+        drawStage();
+      });
+
+      moveLeftBtn.addEventListener('click', () => {
+        if (state.slides.length < 2) return;
+        stopPlayback();
+        const cur = state.currentSlideIdx;
+        const target = (cur + 1) % state.slides.length;
+        const tmp = state.slides[cur];
+        state.slides[cur] = state.slides[target];
+        state.slides[target] = tmp;
+        state.currentSlideIdx = target;
+        saveAuto();
+        renderAllControls();
+        showToast(state.lang === 'ar' ? `تم تبديل ترتيب الشريحة إلى موضع ${target + 1}` : `Moved slide to #${target + 1}`, '⇄');
+      });
+
+      inpSpeakerNotes.addEventListener('input', () => {
+        const sl = getCurrentSlide();
+        sl.speakerNotes = inpSpeakerNotes.value;
+        teleprompterLiveText.textContent = sl.speakerNotes.trim() || `اشرح الآن: ${sl.title || ''}`;
+        saveAuto();
+      });
+
+      // ---------- PRINTABLE PDF HANDOUT & ALL-SLIDES CAROUSEL PNG ----------
+      exportCarouselBtn.addEventListener('click', () => {
+        stopPlayback();
+        const savedIdx = state.currentSlideIdx;
+        const savedTime = state.slideTime;
+        state.slides.forEach((sl, i) => {
+          state.currentSlideIdx = i;
+          state.slideTime = sl.duration || 6;
+          drawStage();
+          const a = document.createElement('a');
+          a.download = `ostaz-slide-${i + 1}.png`;
+          a.href = canvas.toDataURL('image/png');
+          a.click();
+        });
+        state.currentSlideIdx = savedIdx;
+        state.slideTime = savedTime;
+        drawStage();
+        showToast(state.lang === 'ar' ? `تم تحميل ${state.slides.length} صور كاروسيل PNG بنجاح!` : `Downloaded ${state.slides.length} PNG slides!`, '🗂️');
+      });
+
+      exportPdfBtn.addEventListener('click', () => {
+        stopPlayback();
+        const savedIdx = state.currentSlideIdx;
+        const savedTime = state.slideTime;
+        const imgs = [];
+        state.slides.forEach((sl, i) => {
+          state.currentSlideIdx = i;
+          state.slideTime = sl.duration || 6;
+          drawStage();
+          imgs.push({ title: sl.title || `شريحة ${i + 1}`, data: canvas.toDataURL('image/png') });
+        });
+        state.currentSlideIdx = savedIdx;
+        state.slideTime = savedTime;
+        drawStage();
+
+        const win = window.open('', '_blank');
+        if (!win) {
+          showToast(state.lang === 'ar' ? 'اسمح بفتح النوافذ المنبثقة لطباعة الملزمة PDF' : 'Allow popups to print PDF handout', '📄');
+          return;
+        }
+        const pagesHtml = imgs.map((im, idx) => `
+          <div style="page-break-inside:avoid; margin-bottom:20px; border:1px solid #cbd5e1; border-radius:12px; padding:12px; background:#fff;">
+            <div style="font-weight:800; font-size:14px; color:#0f172a; margin-bottom:8px;">شريحة ${idx + 1}: ${im.title}</div>
+            <img src="${im.data}" style="width:100%; border-radius:8px; display:block;" />
+          </div>
+        `).join('');
+        win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>ملزمة ${state.brandText}</title><style>body{font-family:Cairo,sans-serif;background:#f8fafc;padding:24px;max-width:820px;margin:auto;}@media print{body{background:#fff;padding:0;}}</style></head><body><h1 style="text-align:center;color:#0f172a;margin-bottom:4px;">${state.slides[0]?.title || 'ملزمة الدرس'}</h1><p style="text-align:center;color:#475569;margin-top:0;margin-bottom:20px;">إعداد: ${state.brandText}</p>${pagesHtml}</body></html>`);
+        win.document.close();
+        setTimeout(() => { win.focus(); win.print(); }, 350);
+        showToast(state.lang === 'ar' ? 'تم تجهيز ملزمة PDF للطباعة والحفظ!' : 'PDF handout ready to print!', '📄');
+      });
+
+      // ---------- INIT ----------
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      window.addEventListener('load', () => {
+        loadAuto();
+        renderAllControls();
+        // Start a smooth initial live animation of slide 1 so user immediately sees the whiteboard hand drawing!
+        startPlayback('single', true);
+      });
+    })();
+  </script>
+</body>
+</html>

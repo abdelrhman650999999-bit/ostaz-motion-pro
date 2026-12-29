@@ -1,0 +1,19 @@
+{
+  "name": "أستاذ موشن PRO | استوديو شرح الدروس",
+  "short_name": "أستاذ موشن PRO",
+  "description": "استوديو السبورة اليدوية والباوربوينت السينمائي لصناعة فيديوهات شرح الدروس",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
