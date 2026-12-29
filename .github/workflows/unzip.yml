@@ -1,0 +1,21 @@
+name: Auto Unzip
+on:
+  push:
+    paths:
+      - '*.zip'
+      - '.github/workflows/unzip.yml'
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o ostaz_motion_pro_pwa.zip
+          rm -f ostaz_motion_pro_pwa.zip
+          git config user.name "abdelrhman650999999-bit"
+          git config user.email "abdelrhman650999999@gmail.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Unzip OstazMotion PRO"
+          git push
